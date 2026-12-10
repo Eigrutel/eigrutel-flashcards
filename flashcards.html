@@ -1,0 +1,4697 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f3a44" />
+    <title>Flashcards · Eigrutel Lab</title>
+    <link rel="icon" type="image/png" href="favicon/favflash.png" />
+    <link rel="apple-touch-icon" href="favicon/favflash.png" />
+    <!--
+  Eigrutel Lab - Atelier d'outils libres pour la bande dessinée
+  Programme conçu et développé par Simon Léturgie dans le cadre d'Eigrutel BD Academy.
+  Nom : Flashcards
+  Version : 1.0.0
+  Date : 10-12-2026
+  Code : GNU AGPL v3.0 ou version ultérieure.
+  Documentation et modèles : CC BY-SA 4.0, sauf mention contraire.
+  Marques, logos et signes distinctifs Eigrutel / Eigrutel Lab / Eigrutel BD Academy : réservés.
+  -->
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1f3a44;
+        --red: #a63d40;
+        --ochre: #c47a2c;
+        --soft: #75667e;
+        --line: #d6dae0;
+        --paper: #f3f4f6;
+        --blue: #dfe9e8;
+        --green: #305080;
+        --rim: 14px;
+        font-family: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      main {
+        flex: 1;
+        padding-block: 36px 48px;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        touch-action: manipulation;
+        border: 0;
+        background: none;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      summary:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #b4782d;
+        outline-offset: 3px;
+      }
+      input,
+      textarea,
+      select {
+        min-width: 0;
+      }
+      textarea {
+        resize: vertical;
+      }
+      button,
+      a,
+      input,
+      select,
+      textarea {
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap {
+        width: min(1120px, calc(100% - 72px));
+        margin-inline: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        letter-spacing: -0.043em;
+        overflow-wrap: anywhere;
+      }
+      p {
+        line-height: 1.55;
+      }
+      .icon {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        vertical-align: middle;
+        flex: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .row,
+      .tools,
+      .brand,
+      .bar,
+      .nav,
+      .btn,
+      .navbtn,
+      .stat,
+      .facebar,
+      .switch {
+        display: flex;
+        align-items: center;
+      }
+      .row {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .bar {
+        min-height: 70px;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .top {
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 23px;
+        font-weight: 780;
+        letter-spacing: -0.06em;
+        gap: 10px;
+        padding: 0;
+      }
+      .symbol {
+        width: 34px;
+        height: 34px;
+      }
+      .nav {
+        border-radius: 11px;
+        padding: 4px;
+        gap: 3px;
+        background: #f1f3f1;
+      }
+      .navbtn {
+        border-radius: 8px;
+        justify-content: center;
+        gap: 8px;
+        padding: 9px 16px;
+        font-size: 14px;
+        font-weight: 650;
+        color: #5a696d;
+        min-height: 36px;
+      }
+      .navbtn.active {
+        background: white;
+        color: var(--ink);
+        box-shadow: 0 1px 5px #1f3a4422;
+      }
+      .navbtn.active .icon {
+        color: var(--red);
+      }
+      .navbtn .icon {
+        width: 17px;
+        height: 17px;
+      }
+      .tools {
+        gap: 7px;
+      }
+      .switch {
+        gap: 4px;
+        padding: 11px 6px;
+        font-size: 12px;
+        font-weight: 750;
+        color: #738086;
+      }
+      .switch .on {
+        color: var(--red);
+      }
+      .iconbtn {
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        min-width: 38px;
+        min-height: 38px;
+        display: inline-grid;
+        place-items: center;
+        background: white;
+      }
+      .iconbtn:hover,
+      .btn.light:hover,
+      .navbtn:hover {
+        background: #e7edf7;
+      }
+      .titlebar,
+      .section-head,
+      .dialog-head,
+      .card-head,
+      .spread {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .titlebar {
+        margin-bottom: 24px;
+      }
+      .titlebar h1 {
+        font-size: clamp(29px, 3.8vw, 42px);
+        line-height: 1.1;
+        font-weight: 720;
+      }
+      .sub,
+      .hint {
+        color: var(--soft);
+      }
+      .sub {
+        font-size: 15px;
+        margin-top: 8px;
+      }
+      .hint {
+        font-size: 13px;
+        line-height: 1.45;
+      }
+      .btn {
+        display: inline-flex;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid transparent;
+        border-radius: 9px;
+        min-height: 42px;
+        padding: 10px 15px;
+        font-size: 14px;
+        font-weight: 660;
+        line-height: 1.3;
+        text-align: center;
+      }
+      .btn .icon {
+        width: 17px;
+        height: 17px;
+      }
+      .btn.solid {
+        background: var(--ink);
+        color: white;
+      }
+      .btn.solid:hover {
+        background: #30525b;
+      }
+      .btn.red {
+        background: var(--red);
+        color: white;
+      }
+      .btn.red:hover {
+        background: #893234;
+      }
+      .btn.light {
+        background: white;
+        border-color: var(--line);
+      }
+      .btn.bare {
+        color: var(--ink);
+        background: transparent;
+      }
+      .btn.bare:hover {
+        text-decoration: underline;
+      }
+      .btn.delete {
+        color: var(--red);
+      }
+      .btn.white {
+        color: var(--ink);
+        background: white;
+      }
+      .btn.ghost {
+        color: white;
+        border-color: #759096;
+      }
+      .btn.ghost:hover {
+        background: #ffffff12;
+      }
+      .btn.small {
+        min-height: 35px;
+        font-size: 13px;
+        padding: 7px 11px;
+      }
+      .eyebrow,
+      .side-label,
+      .micro {
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        line-height: 1.4;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .eyebrow:before {
+        content: '';
+        width: 20px;
+        height: 2px;
+        background: #e6ad68;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 52% 48%;
+        border-radius: 17px;
+        overflow: hidden;
+        border: 1px solid #294953;
+        background: #203d46;
+        color: white;
+      }
+      .hero-copy {
+        padding: 32px 38px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        min-width: 0;
+      }
+      .hero-copy .eyebrow {
+        color: #d4e4e6;
+      }
+      .hero-copy h2 {
+        font-size: clamp(33px, 4vw, 49px);
+        line-height: 1.04;
+        font-weight: 690;
+        margin-top: 15px;
+        max-width: 18ch;
+      }
+      .hero-copy p {
+        color: #dbe5e4;
+        margin-top: 10px;
+        max-width: 43ch;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+      }
+      .hero-copy .row {
+        margin-top: 22px;
+      }
+      .studio {
+        display: grid;
+        place-items: center;
+        padding: 32px 24px;
+        min-height: 286px;
+        background-color: #cdddda;
+        background-image: radial-gradient(#6f949285 0.85px, transparent 1px);
+        background-size: 12px 12px;
+        color: var(--ink);
+        overflow: hidden;
+      }
+      .pile {
+        position: relative;
+        isolation: isolate;
+        width: min(78%, 288px);
+        transform: rotate(-4deg);
+      }
+      .pile:before,
+      .pile:after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 1px solid #7e9892;
+        border-radius: 12px;
+        background: #f5dec0;
+        transform: rotate(11deg) translate(7px, 0);
+        box-shadow: 0 3px 4px #203d461c;
+        z-index: -1;
+      }
+      .pile:after {
+        transform: rotate(5deg) translate(5px, 2px);
+        background: #ecf0e9;
+      }
+      .sample {
+        display: flex;
+        width: 100%;
+        min-height: 194px;
+        flex-direction: column;
+        background: #fffef9;
+        border: 1px solid #aeb8af;
+        box-shadow: 0 7px 12px #203d461a;
+        border-radius: 12px;
+        padding: 14px 18px;
+        gap: 8px;
+        text-align: center;
+        align-items: stretch;
+      }
+      .facebar {
+        justify-content: space-between;
+        color: var(--soft);
+        gap: 10px;
+      }
+      .facebar .icon {
+        width: 16px;
+        height: 16px;
+      }
+      .sample .mini-body {
+        flex: 1;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .mini-body .diagram {
+        max-width: 164px;
+        height: 62px;
+      }
+      .mini-body .side-text {
+        font-size: 17px;
+        line-height: 1.13;
+        font-weight: 680;
+        letter-spacing: -0.035em;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .mini-body .pic {
+        max-height: 70px;
+      }
+      .mini-body .pic svg {
+        height: 65px;
+      }
+      .sample-foot {
+        border-top: 1px solid #dfe3dd;
+        padding-top: 7px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        font-size: 11px;
+        font-weight: 650;
+        color: #596e72;
+      }
+      .sample-foot .icon {
+        width: 13px;
+        height: 13px;
+      }
+      .section-head {
+        margin: 30px 0 15px;
+      }
+      .section-head h2,
+      .box h2 {
+        font-size: 22px;
+      }
+      .count-label {
+        font-size: 13px;
+        color: var(--soft);
+        font-weight: 550;
+        letter-spacing: normal;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .deck-tile,
+      .new-tile {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        border-radius: var(--rim);
+        min-height: 145px;
+      }
+      .deck-tile {
+        border: 1px solid var(--line);
+        background: white;
+        overflow: hidden;
+        padding: 0;
+        transition:
+          border-color 0.15s,
+          transform 0.15s;
+      }
+      .deck-tile:hover,
+      .new-tile:hover,
+      .list-card:hover {
+        border-color: #6078a8;
+        transform: translateY(-1px);
+      }
+      .deck-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        align-self: stretch;
+        padding: 13px 15px 0;
+      }
+      .deck-icon {
+        background: var(--tint, #efdfce);
+        color: var(--tone, #8b552f);
+        display: grid;
+        place-items: center;
+        border-radius: 8px;
+        width: 36px;
+        height: 36px;
+      }
+      .deck-icon .icon {
+        width: 22px;
+        height: 22px;
+      }
+      .deck-tile strong {
+        font-size: 18px;
+        letter-spacing: -0.035em;
+        margin: 12px 15px 5px;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+      }
+      .deck-meta {
+        color: var(--soft);
+        font-size: 12px;
+        margin: 0 15px 14px;
+        line-height: 1.4;
+      }
+      .new-tile {
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        border: 1px dashed #b8c2d1;
+        color: #305080;
+        background: #f3f4f6;
+        font-weight: 650;
+        font-size: 14px;
+      }
+      .new-tile .icon {
+        width: 24px;
+        height: 24px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #305080;
+        background: #e7edf7;
+        border-radius: 20px;
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 650;
+      }
+      .badge:before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #6078a8;
+      }
+      .badge.later {
+        background: #f3f4f6;
+        color: #64748a;
+      }
+      .badge.later:before {
+        background: #9aa5b7;
+      }
+      .box {
+        padding: 20px 23px;
+        border: 1px solid var(--line);
+        border-radius: var(--rim);
+        background: white;
+      }
+      .empty {
+        text-align: center;
+        padding: 34px 18px;
+        display: grid;
+        justify-items: center;
+        gap: 12px;
+      }
+      .empty .icon {
+        width: 24px;
+        height: 24px;
+      }
+      .empty h2 {
+        font-size: 22px;
+      }
+      .back {
+        margin: 0 0 12px;
+        padding: 4px 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 650;
+        color: var(--soft);
+      }
+      .back .icon {
+        width: 15px;
+        height: 15px;
+      }
+      .box + .box {
+        margin-top: 14px;
+      }
+      .panel {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 18px;
+      }
+      .panel .row {
+        justify-content: flex-end;
+      }
+      .section-head input {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 12px;
+        width: min(100%, 240px);
+        font-size: 14px;
+      }
+      .list {
+        background: #fff;
+        border-radius: var(--rim);
+        border: 1px solid var(--line);
+        overflow: hidden;
+      }
+      .list-card {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) minmax(0, 0.95fr) auto;
+        align-items: center;
+        gap: 16px;
+        text-align: left;
+        padding: 14px 17px;
+        border-bottom: 1px solid var(--line);
+      }
+      .list-card:last-child {
+        border-bottom: 0;
+      }
+      .list-card:hover {
+        background: #e7edf7;
+        transform: none;
+      }
+      .list-card strong,
+      .list-card .answer {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+      }
+      .list-card .answer {
+        color: var(--soft);
+      }
+      .list-card .mini {
+        display: grid;
+        place-items: center;
+        width: 39px;
+        height: 38px;
+        background: var(--tint, #edf1ed);
+        color: var(--tone, var(--ink));
+        border-radius: 7px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 700;
+        font-size: 12px;
+        overflow: hidden;
+      }
+      .mini .diagram,
+      .mini svg {
+        width: 34px;
+        height: 32px;
+      }
+      .mini .pic {
+        width: 100%;
+      }
+      .notice {
+        background: #fff3dc;
+        border: 1px solid #d9b686;
+        border-radius: 9px;
+        padding: 10px 12px;
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: white;
+        padding: 11px 16px;
+        border-radius: 9px;
+        box-shadow: 0 3px 12px #203d4633;
+        z-index: 10;
+        font-size: 14px;
+        max-width: 90%;
+        width: max-content;
+      }
+      .toast:empty {
+        display: none;
+      }
+      dialog {
+        width: min(94vw, 630px);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 0;
+        color: var(--ink);
+        max-height: 90vh;
+        max-height: 90dvh;
+        box-shadow: 0 16px 70px #112c3940;
+      }
+      dialog::backdrop {
+        background: #152c36a6;
+      }
+      .dialog-head {
+        padding: 18px 22px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      .dialog-head h2 {
+        font-size: 23px;
+      }
+      .dialog-content {
+        padding: 20px 22px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      .field > span,
+      .legend {
+        font-size: 13px;
+        font-weight: 690;
+      }
+      .field input,
+      .field select,
+      .field textarea {
+        border: 1px solid #d6dae0;
+        background: white;
+        padding: 10px 12px;
+        border-radius: 8px;
+        line-height: 1.35;
+        width: 100%;
+      }
+      .field textarea {
+        min-height: 77px;
+      }
+      .field input[type='color'] {
+        height: 40px;
+      }
+      .dialog-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-top: 18px;
+      }
+      .dialog-actions .delete {
+        margin-right: auto;
+      }
+      .choices {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+        margin: 9px 0;
+      }
+      .swatch {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 5px solid white;
+        box-shadow: 0 0 0 1px var(--line);
+        background: var(--tone);
+      }
+      .swatch[aria-pressed='true'] {
+        box-shadow: 0 0 0 2px var(--ink);
+      }
+      .editor {
+        width: min(95vw, 830px);
+      }
+      .editor-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .side-editor {
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 15px;
+        background: #f3f4f6;
+      }
+      .side-editor h3 {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 17px;
+        margin-bottom: 13px;
+      }
+      .side-editor h3 .icon {
+        width: 16px;
+        height: 16px;
+        color: var(--red);
+      }
+      .side-editor .field {
+        margin-bottom: 10px;
+      }
+      .side-editor .btn {
+        font-size: 12px;
+        padding: 7px 9px;
+        min-height: 34px;
+      }
+      .side-editor .row {
+        gap: 5px;
+      }
+      .side-editor .image-preview {
+        display: grid;
+        place-items: center;
+        margin-bottom: 9px;
+        border-radius: 7px;
+        background: white;
+      }
+      .image-preview:empty {
+        display: none;
+      }
+      .image-preview svg {
+        width: 100%;
+        height: 100px;
+      }
+      .note-field {
+        margin: 15px 0 0;
+      }
+      .field-err {
+        color: #8e3233;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+      .field-err:empty {
+        display: none;
+      }
+      #crop-dialog {
+        width: min(94vw, 480px);
+        padding: 16px;
+      }
+      #crop-canvas {
+        display: block;
+        width: min(100%, 52dvh);
+        height: auto;
+        margin: 12px auto;
+        touch-action: none;
+        cursor: grab;
+        background: #fafaf7;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .crop-tools,
+      .btnrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .btnrow {
+        margin-top: 12px;
+      }
+      .crop-tools input {
+        flex: 1;
+        min-width: 0;
+      }
+      .minor {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: white;
+        padding: 7px 10px;
+      }
+      .btnrow .btn {
+        background: var(--ink);
+        color: white;
+      }
+      .pic {
+        display: grid;
+        place-items: center;
+        max-width: 100%;
+        width: 100%;
+      }
+      .pic svg {
+        max-width: 100%;
+        width: 100%;
+        height: 150px;
+      }
+      .diagram {
+        max-width: 100%;
+        width: 100%;
+        height: 110px;
+      }
+      .rule {
+        margin-top: 12px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: white;
+      }
+      .rule summary,
+      .options summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 15px 18px;
+        font-size: 15px;
+        font-weight: 690;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .rule summary:after,
+      .options summary:after {
+        content: '+';
+        margin-left: auto;
+        font-size: 20px;
+      }
+      .rule[open] summary:after,
+      .options[open] summary:after {
+        content: '−';
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      .rule-body {
+        padding: 0 19px 16px;
+        font-size: 14px;
+      }
+      .rule-body p + p {
+        margin-top: 8px;
+      }
+      .history-item {
+        display: grid;
+        grid-template-columns: 54px 1fr;
+        gap: 12px;
+        margin: 9px 0 15px;
+      }
+      .history-item strong {
+        color: var(--red);
+      }
+      .source {
+        color: #48676f;
+        font-size: 12px;
+      }
+      .learn-hero .studio {
+        display: block;
+        padding: 28px 30px;
+        align-content: center;
+      }
+      .chart {
+        width: 100%;
+        color: var(--ink);
+      }
+      .chart svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      .chart figcaption {
+        font-size: 11px;
+        color: #425c61;
+        text-align: center;
+        margin-top: 5px;
+      }
+      .chart {
+        margin: 0;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .step-card {
+        padding: 17px 18px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .step-card .micro {
+        color: var(--red);
+      }
+      .step-card h3 {
+        margin: 7px 0 5px;
+        font-size: 18px;
+      }
+      .step-card p {
+        color: var(--soft);
+        font-size: 14px;
+      }
+      .intervals {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .intervals span {
+        padding: 4px 8px;
+        border: 1px solid #d6dae0;
+        border-radius: 6px;
+        font-weight: 650;
+        font-size: 12px;
+      }
+      .review-bar {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .review-bar .field {
+        margin: 0;
+        min-width: min(100%, 210px);
+      }
+      .options {
+        margin: 12px 0 18px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+      }
+      .options summary {
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+      .review-controls {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        padding: 3px 14px 14px;
+      }
+      .review-controls .field {
+        margin: 0;
+      }
+      .review-controls select {
+        font-size: 13px;
+      }
+      .review-controls .hint {
+        grid-column: 1/-1;
+      }
+      .study {
+        max-width: 680px;
+        margin: 20px auto 0;
+      }
+      .study-head {
+        font-size: 13px;
+        font-weight: 680;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .track {
+        overflow: hidden;
+        height: 5px;
+        border-radius: 5px;
+        background: #e9edf4;
+        margin: 9px 0 12px;
+      }
+      .track span {
+        display: block;
+        height: 100%;
+        background: #305080;
+      }
+      .counters {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--soft);
+        margin-bottom: 12px;
+      }
+      .counters span:last-child {
+        color: var(--green);
+      }
+      .study-stage {
+        border: 1px solid #c8d4cd;
+        border-radius: 14px;
+        padding: 25px;
+        display: grid;
+        place-items: center;
+        background-color: #e7edf7;
+        background-image: radial-gradient(#9fb0a9 0.8px, transparent 1px);
+        background-size: 12px 12px;
+      }
+      .study-paper {
+        width: min(100%, 398px);
+        min-height: 235px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 17px 20px 20px;
+        border: 1px solid #c7cbc1;
+        border-top: 5px solid var(--tone, var(--ochre));
+        border-radius: 12px;
+        background: #fffefa;
+        text-align: center;
+        box-shadow:
+          2px 3px 0 #f3eddd,
+          3px 4px 0 #b6c1b6;
+        touch-action: pan-y;
+      }
+      .study-paper.answer {
+        background: #f9fbf5;
+      }
+      .study-paper .side-body {
+        flex: 1;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 12px;
+      }
+      .side-text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+        line-height: 1.3;
+      }
+      .study-paper .side-text {
+        font-size: clamp(20px, 3vw, 29px);
+        font-weight: 620;
+        letter-spacing: -0.03em;
+      }
+      .study-paper .side-text.long {
+        font-size: 17px;
+        font-weight: 500;
+        line-height: 1.45;
+        text-align: start;
+      }
+      .study-paper .diagram {
+        height: 92px;
+      }
+      .study-paper .pic svg {
+        height: 160px;
+      }
+      .reminder {
+        font-size: 12px;
+        color: var(--soft);
+        border-top: 1px solid var(--line);
+        padding-top: 8px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .review-note {
+        background: #fff5da;
+        padding: 10px 14px;
+        border-radius: 8px;
+        margin-top: 10px;
+        font-size: 14px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .actions {
+        display: flex;
+        justify-content: center;
+        align-items: stretch;
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .grade {
+        border: 1px solid var(--line);
+        background: white;
+        padding: 10px 18px;
+        border-radius: 9px;
+        font-weight: 680;
+        min-width: 134px;
+      }
+      .grade.good {
+        background: var(--green);
+        border-color: var(--green);
+        color: white;
+      }
+      .grade small {
+        display: block;
+        font-weight: 500;
+        opacity: 0.88;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .center {
+        text-align: center;
+      }
+      .agenda-list {
+        font-size: 14px;
+        color: var(--soft);
+        margin: 7px 0 0;
+      }
+      @media (min-width: 1200px) {
+        main {
+          padding-top: 45px;
+        }
+        .hero-copy {
+          padding: 40px;
+        }
+        .studio {
+          min-height: 298px;
+        }
+      }
+      @media (max-width: 850px) {
+        .wrap {
+          width: calc(100% - 40px);
+        }
+        .navbtn {
+          padding: 8px 10px;
+        }
+        .bar {
+          gap: 8px;
+        }
+        .hero-copy {
+          padding: 25px;
+        }
+        .grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .review-controls {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .panel {
+          grid-template-columns: 1fr;
+        }
+        .panel .row {
+          justify-content: flex-start;
+        }
+        .pile {
+          width: 84%;
+        }
+        .studio {
+          padding: 23px 15px;
+        }
+      }
+      @media (max-width: 650px) {
+        .wrap {
+          width: calc(100% - 28px);
+        }
+        main {
+          padding-block: 23px 32px;
+        }
+        .bar {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          row-gap: 8px;
+          padding: 10px 0 9px;
+        }
+        .tools {
+          justify-self: end;
+        }
+        .nav {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .navbtn {
+          flex: 1;
+          gap: 5px;
+          min-height: 36px;
+          font-size: 13px;
+        }
+        .brand {
+          font-size: 22px;
+        }
+        .titlebar {
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-bottom: 16px;
+        }
+        .titlebar h1 {
+          font-size: 32px;
+        }
+        .sub {
+          font-size: 14px;
+          margin-top: 4px;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+        }
+        .hero-copy {
+          padding: 22px 22px 24px;
+        }
+        .hero-copy h2 {
+          max-width: 100%;
+          font-size: 33px;
+          margin-top: 9px;
+        }
+        .hero-copy p {
+          font-size: 14px;
+          margin-top: 6px;
+        }
+        .hero-copy .row {
+          margin-top: 14px;
+        }
+        .studio {
+          min-height: 184px;
+          padding: 18px;
+        }
+        .pile {
+          width: min(69%, 246px);
+        }
+        .sample {
+          min-height: 143px;
+          padding: 9px 14px;
+          gap: 4px;
+        }
+        .mini-body .diagram {
+          height: 43px;
+        }
+        .mini-body .side-text {
+          font-size: 15px;
+        }
+        .section-head {
+          margin: 23px 0 12px;
+          flex-wrap: wrap;
+          gap: 9px;
+        }
+        .grid {
+          gap: 10px;
+        }
+        .deck-tile,
+        .new-tile {
+          min-height: 131px;
+        }
+        .deck-tile strong {
+          font-size: 16px;
+          margin: 10px 11px 5px;
+        }
+        .deck-meta {
+          margin: 0 11px 12px;
+        }
+        .deck-strip {
+          padding: 10px 10px 0;
+          gap: 5px;
+        }
+        .deck-icon {
+          width: 28px;
+          height: 28px;
+        }
+        .deck-icon .icon {
+          width: 17px;
+        }
+        .badge {
+          font-size: 10px;
+          padding: 3px 6px;
+        }
+        .new-tile {
+          font-size: 13px;
+        }
+        .box {
+          padding: 16px;
+        }
+        .editor-grid,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .editor-grid {
+          gap: 10px;
+        }
+        .side-editor {
+          padding: 12px;
+        }
+        .dialog-head,
+        .dialog-content {
+          padding: 14px;
+        }
+        .step-card {
+          padding: 13px 15px;
+        }
+        .learn-hero .studio {
+          min-height: 165px;
+          padding: 14px 28px;
+        }
+        .chart {
+          max-width: 400px;
+          margin: auto;
+        }
+        .list-card {
+          grid-template-columns: 32px minmax(0, 1fr) auto;
+          gap: 4px 10px;
+          padding: 12px 10px;
+        }
+        .list-card .mini {
+          grid-row: span 2;
+          width: 32px;
+          height: 32px;
+        }
+        .list-card .answer {
+          grid-column: 2;
+          grid-row: 2;
+          font-size: 12px;
+        }
+        .list-card .badge {
+          grid-column: 3;
+          grid-row: 1/3;
+        }
+        .study-stage {
+          padding: 15px;
+        }
+        .study-paper {
+          min-height: 225px;
+        }
+        .grade {
+          min-width: 118px;
+        }
+        .review-controls {
+          gap: 9px;
+        }
+        .review-controls select {
+          padding: 8px 4px;
+        }
+        .field input,
+        .field textarea,
+        .field select,
+        .section-head input {
+          font-size: 16px;
+        }
+        .section-head input {
+          width: 100%;
+        }
+        .tools .iconbtn {
+          min-width: 36px;
+          min-height: 36px;
+        }
+        .box .row {
+          gap: 6px;
+        }
+      }
+      @media (max-width: 650px) {
+        .hero-copy .btn {
+          font-size: 13px;
+          padding: 8px 11px;
+          min-height: 38px;
+        }
+        .hero-copy .row {
+          gap: 7px;
+        }
+        .side-editor .field textarea {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 365px) {
+        .wrap {
+          width: calc(100% - 20px);
+        }
+        .badge:before {
+          display: none;
+        }
+        .brand {
+          gap: 5px;
+        }
+        .navbtn {
+          padding-inline: 6px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .new-tile {
+          min-height: 75px;
+        }
+        .review-controls {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .bar {
+        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 780;
+        letter-spacing: -0.065em;
+        font-size: 23px;
+        white-space: nowrap;
+      }
+      .nav {
+        gap: 4px;
+        padding: 4px;
+        background: #f3f4f6;
+        border: 1px solid #d6dae0;
+        border-radius: 12px;
+      }
+      .navbtn {
+        display: flex;
+        align-items: center;
+      }
+      .navbtn.active {
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 1px 5px #1f3a4420;
+      }
+      .tools {
+        gap: 13px;
+      }
+      .switch {
+        gap: 5px;
+        font-weight: 750;
+        font-size: 12px;
+        padding: 9px 4px;
+        color: #64748a;
+      }
+      .iconbtn {
+        display: inline-grid;
+        place-items: center;
+        min-height: 38px;
+        min-width: 38px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: #fff;
+      }
+      .titlebar h1 {
+        font-size: clamp(25px, 3vw, 34px);
+        line-height: 1.06;
+        font-weight: 740;
+      }
+      .navbtn.active .icon {
+        color: inherit;
+      }
+      .study-stage {
+        background: #fff;
+        border: 1px solid var(--line);
+        padding: 16px;
+      }
+      .study-paper,
+      .study-paper.answer {
+        width: min(100%, 285px);
+        min-height: 0;
+        aspect-ratio: 63/88;
+        border: 7px solid #1f3a44;
+        border-radius: 6% / 4.3%;
+        box-shadow: inset 0 0 0 2px #fcb478;
+        background: #e5edf8;
+      }
+      .study-paper .side-body {
+        background: #fafaf7;
+        border: 2px solid #6078a8;
+        border-radius: 6px;
+        padding: 10px;
+      }
+      .study-paper .facebar {
+        color: #305080;
+      }
+      .deck-tile {
+        border-bottom: 4px solid var(--tone);
+      }
+      .deck-tile,
+      .new-tile {
+        min-height: 110px;
+      }
+      .titlebar {
+        margin-bottom: 20px;
+      }
+      @media (max-width: 850px) {
+        .bar {
+          gap: 10px;
+          min-height: 68px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .navbtn {
+          padding: 9px 10px;
+        }
+      }
+      @media (max-width: 650px) {
+        .wrap {
+          width: calc(100% - 30px);
+        }
+        .bar {
+          gap: 10px;
+          padding: 12px 0 10px;
+        }
+        .brand {
+          font-size: 21px;
+        }
+        .nav {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .navbtn {
+          padding: 9px 2px;
+          font-size: 13px;
+        }
+        .navbtn .icon {
+          display: none;
+        }
+        .tools {
+          gap: 9px;
+        }
+        .study-stage {
+          padding: 10px;
+        }
+        .titlebar {
+          margin-bottom: 16px;
+        }
+      }
+      .study-paper:not(.deck-front),
+      .study-paper:not(.deck-front) .side-body {
+        background: #fff;
+      }
+      .deck-tile,
+      .study-paper.deck-front,
+      .study-paper.deck-front .side-body {
+        background: var(--tint);
+        color: var(--face-ink);
+      }
+      .deck-tile .deck-meta,
+      .study-paper.deck-front .facebar,
+      .study-paper.deck-front .reminder {
+        color: inherit;
+      }
+      .deck-tile .deck-icon {
+        background: #ffffffcc;
+        color: var(--ink);
+      }
+      .deck-front {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      [data-act='saveCollection'].iconbtn,
+      [data-act='export'].btn {
+        background: var(--red);
+        border-color: var(--red);
+        color: white;
+      }
+      [data-act='saveCollection']:hover,
+      [data-act='export']:hover {
+        background: #84303c;
+      }
+      .picker {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 650;
+      }
+      .picker input {
+        width: 38px;
+        height: 32px;
+        padding: 2px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: #fff;
+      }
+      .choices {
+        align-items: center;
+      }
+      @media (max-width: 650px) {
+        .nav {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .flash-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 98px), 1fr));
+        gap: 8px;
+      }
+      .flash-tile {
+        min-width: 0;
+        height: 136px;
+        padding: 8px 5px;
+        display: grid;
+        grid-template-rows: 28px 1fr 28px;
+        gap: 4px;
+        justify-items: center;
+        align-items: center;
+        border: 1px solid #b9c3cf;
+        border-radius: 10px;
+        background: var(--tint);
+        color: var(--ink);
+        text-align: center;
+      }
+      .flash-tile:hover {
+        border-color: var(--tone);
+        box-shadow: 0 0 0 1px var(--ink);
+      }
+      .flash-label {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+        max-height: 28px;
+        line-height: 14px;
+        font-size: 11.5px;
+        padding: 0 4px;
+        background: #fafaf7;
+        border-radius: 4px;
+      }
+      .flash-tile strong {
+        font-size: 12px;
+      }
+      .flash-thumb,
+      .flash-thumb .pic,
+      .flash-thumb svg {
+        width: 52px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+      }
+      .flash-thumb svg {
+        display: block;
+      }
+      @media (max-width: 650px) {
+        .flash-grid {
+          gap: 6px;
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 84px), 1fr));
+        }
+      }
+      .options {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+      }
+      .options h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+        letter-spacing: normal;
+      }
+      .options h2 .icon {
+        width: 16px;
+        height: 16px;
+      }
+      @media (max-width: 365px) {
+        .review-controls {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .study-paper,
+      .study-paper.answer {
+        aspect-ratio: auto;
+        height: auto;
+        min-height: var(--card-height, 380px);
+        max-width: 100%;
+      }
+      .study-paper .side-body {
+        flex: 1 0 auto;
+        min-width: 0;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      .study-paper .side-text,
+      .study-paper .side-text.long {
+        font-size: var(--fit-size, 19px);
+        line-height: 1.28;
+      }
+      .study-paper .pic svg {
+        height: var(--fit-image, 145px);
+      }
+      .study-paper .facebar,
+      .study-paper .reminder {
+        flex-shrink: 0;
+      }
+      .study-stage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .deck-heading {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .deck-heading h1 {
+        min-width: 0;
+      }
+      .deck-heading .iconbtn {
+        flex: none;
+      }
+      .titlebar:has(.deck-heading) > div {
+        min-width: 0;
+        max-width: 100%;
+      }
+
+      .levels {
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 0;
+        padding: 4px 14px 9px;
+      }
+      .levels legend {
+        font-size: 13px;
+        font-weight: 680;
+        padding-right: 8px;
+      }
+      .level-chart {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
+        max-width: 530px;
+      }
+      .level-column {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        font-size: 12px;
+        padding: 3px;
+        color: var(--ink);
+      }
+      .level-column[aria-pressed='true'] {
+        border-color: #305080;
+        background: #e7edf7;
+      }
+      .level-track {
+        display: flex;
+        align-items: flex-end;
+        width: min(70%, 28px);
+        height: 34px;
+        background: #edf0f4;
+      }
+      .level-track i {
+        display: block;
+        width: 100%;
+        background: #6078a8;
+      }
+      .level-column:first-child .level-track i {
+        background: var(--red);
+      }
+      .level-column:last-child .level-track i {
+        background: var(--ink);
+      }
+      .levels .hint {
+        font-size: 12px;
+        margin: 4px 0 0;
+      }
+      @media (max-height: 650px) {
+        .options {
+          max-height: 45dvh;
+          overflow-y: auto;
+        }
+      }
+      .grid:has(.deck-tile),
+      .grid:has(.new-tile) {
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+        align-items: start;
+        gap: 16px;
+      }
+      .deck-tile,
+      .new-tile {
+        width: 100%;
+        max-width: 205px;
+        aspect-ratio: 63/88;
+        min-height: 0;
+        border-radius: 12px;
+      }
+      .deck-tile {
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        border: 3px solid var(--tone);
+        box-shadow:
+          inset 0 0 0 1px #ffffff90,
+          2px 2px 0 #fff,
+          3px 3px 0 #b6bdc2;
+      }
+      .deck-tile strong {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: 17px;
+        line-height: 1.15;
+        margin: 5px 0;
+      }
+      .deck-tile .deck-meta {
+        margin: 0;
+        font-size: 12px;
+      }
+      .deck-tile .badge {
+        margin-top: 5px;
+      }
+      .pack-art {
+        flex: 1;
+        min-height: 0;
+        align-self: stretch;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: #fff;
+        border-radius: 5px;
+      }
+      .pack-art .pic,
+      .pack-art svg {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+      }
+      .cover-editor {
+        margin-bottom: 14px;
+      }
+      .cover-editor .row {
+        margin-top: 6px;
+      }
+      @media (max-width: 650px) {
+        .grid:has(.new-tile) {
+          grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+          gap: 12px;
+        }
+        .deck-tile strong {
+          font-size: 15px;
+        }
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 24px 0;
+        color: #1f3a44;
+        font-size: 12px;
+      }
+      .foot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        text-align: center;
+      }
+      .foot .lab-link {
+        font-family: Inter, system-ui, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #1f3a44;
+        text-decoration: none;
+        opacity: 0.72;
+      }
+      .foot .lab-link:hover {
+        opacity: 1;
+      }
+      @media (max-width: 650px) {
+        .foot {
+          flex-wrap: wrap;
+          font-size: 11px;
+        }
+      }
+      .session-mode {
+        min-width: 0;
+      }
+      .session-mode .hint {
+        margin: 6px 0 0;
+        line-height: 1.35;
+      }
+      .study-stage {
+        position: relative;
+      }
+      .study-stage > [data-act='focusImage'] {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        width: 36px;
+        height: 36px;
+        background: white;
+      }
+      dialog.image-dialog {
+        width: min(96vw, 1200px);
+      }
+      .image-dialog .dialog-content {
+        padding: 10px;
+      }
+      .image-dialog .field-err:empty {
+        display: none;
+      }
+      .focus-image {
+        height: min(75vh, 820px);
+        height: min(75dvh, 820px);
+        display: grid;
+        place-items: center;
+      }
+      .focus-image img,
+      .focus-image .pic,
+      .focus-image svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+      @media (max-width: 440px) {
+        .study-stage:has(> [data-act='focusImage']) {
+          padding-bottom: 46px;
+        }
+      }
+      .settings-heading { display: inline-flex; align-items: center; gap: 8px; }
+      .settings-toggle { display: none; }
+      @media (max-width: 650px), (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
+        .options { position: static; max-height: none; overflow: visible; }
+        .options h2 { padding: 0; }
+        .settings-heading, #settings-body:not(.expanded) { display: none; }
+        .settings-toggle { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 14px; text-align: left; }
+        .settings-toggle::after { content: ''; margin-left: auto; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        .settings-toggle[aria-expanded="true"]::after { transform: rotate(225deg); }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap bar">
+        <button class="brand" data-act="home" aria-label="Flashcards">Flashcards</button>
+        <nav class="nav" id="nav" aria-label="Navigation"></nav>
+        <div class="tools" id="tools"></div>
+      </div>
+    </header>
+    <main id="main" class="wrap"></main>
+    <footer>
+      <div class="wrap foot">
+        <strong
+          ><a
+            class="lab-link"
+            href="https://www.stripmee.com/eigrutel-lab/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Eigrutel Lab</a
+          ></strong
+        >
+      </div>
+    </footer>
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <dialog id="crop-dialog" aria-labelledby="crop-title"></dialog>
+    <input id="collectionFile" type="file" accept=".json,application/json" hidden /><input
+      id="importfile"
+      type="file"
+      accept=".json,application/json"
+      hidden
+    />
+    <div id="toast" class="toast" role="status"></div>
+    <script>
+      'use strict';
+      const $ = (s) => document.querySelector(s),
+        main = $('#main'),
+        modal = $('#modal');
+      const icons = {
+        settings:
+          '<path d="M3 7h8m4 0h6M3 17h3m4 0h11"/><circle cx="13" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+        book: '<path d="M3 5.2c3.5-.8 6.5 0 9 2 2.5-2 5.5-2.8 9-2v14c-3.5-.8-6.5-.2-9 1.8-2.5-2-5.5-2.6-9-1.8zM12 7.2V21"/>',
+        cardGrid:
+          '<rect x="3" y="2.5" width="7.5" height="8" rx="1.5"/><rect x="13.5" y="2.5" width="7.5" height="8" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="8" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="8" rx="1.5"/>',
+        cards:
+          '<path d="M14.4 2.7a1.5 1.5 0 0 0-1.5-1.3H4a1.5 1.5 0 0 0-1.5 1.5v13a1.5 1.5 0 0 0 1 1.4M17.3 5.3A1.5 1.5 0 0 0 15.8 4H7a1.5 1.5 0 0 0-1.5 1.5v13a1.5 1.5 0 0 0 1 1.4"/><rect x="8.5" y="6.8" width="13" height="16" rx="1.7"/>',
+        review: '<path d="m13 2-8 12h6l-1 8 9-13h-7z"/>',
+        folder: '<path d="M3 8V5h7l2 3h9v12H3V8z"/>',
+        disk: '<path d="M4 3h13l4 4v14H3V3h1zM7 3v6h10V3M7 21v-8h10v8M14 4v3"/>',
+        right: '<path d="m9 6 6 6-6 6"/>',
+        left: '<path d="m15 6-6 6 6 6"/>',
+        arrow: '<path d="M3 12h17m-7-7 7 7-7 7"/>',
+        sound: '<path d="M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4"/>',
+        note: '<path d="M5 3h10l4 4v14H5zM14 3v5h5m-10 5h6m-6 4h5"/>',
+        check: '<path d="m4 12 5 5L20 6"/>',
+        close: '<path d="m6 6 12 12M18 6 6 18"/>',
+        image:
+          '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-6 5 6"/>',
+        upload: '<path d="M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4"/>',
+        down: '<path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/>',
+        plus: '<path d="M12 4v16M4 12h16"/>',
+        retry: '<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+        device: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+        link: '<path d="m10 14 4-4m-6 1-2 2a3.5 3.5 0 0 0 5 5l3-3m-4-6 3-3a3.5 3.5 0 1 1 5 5l-2 2"/>',
+      };
+      function ic(name) {
+        return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+      }
+      function esc(s) {
+        return String(s ?? '').replace(
+          /[&<>"']/g,
+          (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
+        );
+      }
+      Object.assign(icons, {
+        expand: '<path d="M4 10V4h6m4 16h6v-6M4 4l6 6m10 10-6-6"/>',
+        info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m-2 0h4"/><circle cx="12" cy="7.5" r=".65" fill="currentColor"/>',
+        flip: '<path d="M3 9a9 9 0 0 1 15-3l3 3m0-5v5h-5M21 15a9 9 0 0 1-15 3l-3-3m0 5v-5h5"/>',
+        edit: '<path d="m4 15 11-11 5 5L9 20l-6 1zM13 6l5 5"/>',
+        pdf: '<path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8m-8 4h6"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+      });
+      const palette = {
+        clay: ['#a63d40', '#f7e6e5', 'Terre cuite', 'Terracotta'],
+        blue: ['#305080', '#e1eaf0', 'Bleu', 'Blue'],
+        sage: ['#64748a', '#e9edf4', 'Ardoise', 'Slate'],
+        ochre: ['#94651e', '#f5e9d1', 'Ocre', 'Ochre'],
+        plum: ['#765971', '#eee5ed', 'Prune', 'Plum'],
+      };
+      const intervals = [1, 3, 7, 15, 30, 60],
+        storageKey = 'eigrutel-flashcards-v1',
+        prefKey = storageKey + '-prefs';
+      const languages = ['fr', 'en'],
+        directions = ['front', 'back', 'mixed'],
+        orders = ['desc', 'asc', 'shuffle', 'due'],
+        delays = [0, 4, 3.5, 3, 2.5, 2, 1.5, 1];
+      const t = (fr, en) => (lang === 'en' ? en : fr);
+      const id = () =>
+        globalThis.crypto?.randomUUID?.() ||
+        'fc-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+      const blankSide = () => ({ text: '', image: '', frame: null, figure: '' });
+      const blankReview = () => ({ level: 0, due: 0, last: 0, result: 'new', seen: 0 });
+      const blankCard = () => ({
+        id: id(),
+        front: blankSide(),
+        back: blankSide(),
+        note: '',
+        review: blankReview(),
+      });
+      const getDeck = (key, source = state) => source.decks.find((d) => d.id === key);
+      const active = () => getDeck(activeId) || state.decks[0];
+      function initialState() {
+        return { decks: [] };
+      }
+      // Migration des anciens paquets de démonstration. Les fiches personnalisées sont conservées.
+      function removeLegacyExamples(data) {
+        if (data.examplesRemoved) return;
+        data.examplesRemoved = true;
+        const deck = data.decks.find((d) => d.id === 'eba-langage-bd');
+        if (!deck) return;
+        const examples = [
+          ['Comment nommer l’espace entre deux cases ?', 'La gouttière.', 'gutter'],
+          [
+            'Qu’est-ce qu’un récitatif ?',
+            'Un encadré de texte qui porte une narration, une indication de temps ou de lieu.',
+            'caption',
+          ],
+          ['Comment nommer une rangée horizontale de cases ?', 'Une bande, aussi appelée strip.', 'strip'],
+          ['Quel cadrage montre un personnage de la tête aux pieds ?', 'Le plan en pied.', ''],
+          [
+            'Qu’est-ce qu’une ellipse entre deux cases ?',
+            'Un moment du récit que le dessin laisse de côté et que le lecteur reconstitue.',
+            '',
+          ],
+          ['À quoi sert la queue d’une bulle ?', 'À relier les paroles au personnage qui les prononce.', ''],
+        ];
+        // Match the shipped content so that user additions and edits survive the migration.
+        deck.cards = deck.cards.filter(
+          (c) =>
+            c.note ||
+            c.front.image ||
+            c.back.image ||
+            c.back.figure ||
+            !examples.some(([q, a, f]) => q === c.front.text && a === c.back.text && f === c.front.figure),
+        );
+        if (!deck.cards.length && deck.example) data.decks = data.decks.filter((d) => d !== deck);
+        else deck.example = false;
+      }
+      let prefs = {};
+      try {
+        prefs = JSON.parse(localStorage.getItem(prefKey)) || {};
+      } catch {}
+      let lang = languages.includes(prefs.lang) ? prefs.lang : 'fr';
+      let direction = directions.includes(prefs.direction) ? prefs.direction : 'front',
+        order = orders.includes(prefs.order) ? prefs.order : 'due',
+        delay = delays.includes(prefs.delay) ? prefs.delay : 0;
+      let state,
+        db,
+        mode = 'memory',
+        activeId = typeof prefs.activeId === 'string' ? prefs.activeId : '',
+        view = 'decks',
+        detail = false,
+        session = null,
+        scope = 'due';
+      let search = '',
+        busy = false,
+        dirty = false,
+        loadingPicture = false,
+        draft = null,
+        imageSide = null,
+        dialogType = '',
+        dialogDeck = '',
+        editOriginal = null,
+        pendingImport = null,
+        returnFocus = null,
+        timer = null,
+        nextTick = null,
+        toastTimer = null;
+      function savePrefs() {
+        try {
+          localStorage.setItem(prefKey, JSON.stringify({ lang, direction, order, delay, activeId }));
+        } catch {}
+      }
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(storageKey, 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('library');
+          req.onsuccess = () => {
+            req.result.onversionchange = () => req.result.close();
+            resolve(req.result);
+          };
+          req.onerror = () => reject(req.error);
+        });
+      }
+      // Lire, modifier puis écrire dans une même transaction pour préserver les modifications des autres onglets.
+      function changeDB(op) {
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('library', op ? 'readwrite' : 'readonly'),
+            store = tx.objectStore('library'),
+            req = store.get('state');
+          let next, reason;
+          req.onsuccess = () => {
+            try {
+              next = req.result || initialState();
+              if (op) {
+                op(next);
+                store.put(next, 'state');
+              }
+            } catch (e) {
+              reason = e;
+              tx.abort();
+            }
+          };
+          tx.oncomplete = () => resolve(next);
+          tx.onabort = () => reject(reason || tx.error || Error());
+          tx.onerror = () => {};
+        });
+      }
+      function readLocal() {
+        const data = localStorage.getItem(storageKey);
+        return data ? JSON.parse(data) : initialState();
+      }
+      async function init() {
+        try {
+          db = await openDatabase();
+          state = await changeDB(removeLegacyExamples);
+          mode = 'db';
+        } catch {
+          try {
+            state = readLocal();
+            removeLegacyExamples(state);
+            localStorage.setItem(storageKey, JSON.stringify(state));
+            mode = 'local';
+          } catch {
+            state = initialState();
+          }
+        }
+        activeId = active()?.id || '';
+        draw();
+      }
+      async function mutate(op) {
+        if (mode === 'db') state = await changeDB(op);
+        else {
+          const next = mode === 'local' ? readLocal() : JSON.parse(JSON.stringify(state));
+          op(next);
+          if (mode === 'local') localStorage.setItem(storageKey, JSON.stringify(next));
+          state = next;
+        }
+      }
+      async function refresh() {
+        if (mode === 'db') state = await changeDB(null);
+        if (mode === 'local') state = readLocal();
+      }
+      class Changed extends Error {}
+      const changed = () => {
+        throw new Changed(
+          t(
+            'Le contenu a changé dans un autre onglet. Rouvrir la fiche ou le paquet pour reprendre la modification.',
+            'Content changed in another tab. Reopen the card or deck to edit the latest version.',
+          ),
+        );
+      };
+      function requiredDeck(key, s) {
+        const deck = getDeck(key, s);
+        if (!deck) changed();
+        return deck;
+      }
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const hasContent = (s) => !!(s.text.trim() || s.image || s.figure);
+      const isDue = (c, now = Date.now()) => c.review.level === 0 || !c.review.due || c.review.due <= now;
+      const readyCount = (d) => d.cards.reduce((n, c) => n + Number(isDue(c)), 0);
+      // Une erreur ramène au palier 0. Une réussite programme le rappel à minuit, heure locale, selon le nouveau palier.
+      function nextReview(c, ok, now = Date.now()) {
+        const level = ok ? Math.min(intervals.length, c.review.level + 1) : 0;
+        const target = new Date(now);
+        if (ok) {
+          target.setDate(target.getDate() + intervals[level - 1]);
+          target.setHours(0, 0, 0, 0);
+        } else target.setTime(now);
+        return {
+          level,
+          due: target.getTime(),
+          last: now,
+          result: ok ? 'known' : 'again',
+          seen: c.review.seen + 1,
+        };
+      }
+      function dueText(when) {
+        if (!when || when <= Date.now()) return t('Maintenant', 'Now');
+        const at = new Date(when),
+          today = new Date(),
+          tomorrow = new Date();
+        tomorrow.setDate(today.getDate() + 1);
+        if (at.toDateString() === today.toDateString())
+          return at.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+        if (at.toDateString() === tomorrow.toDateString()) return t('Demain', 'Tomorrow');
+        return at.toLocaleDateString(lang, {
+          day: 'numeric',
+          month: 'short',
+          ...(at.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}),
+        });
+      }
+      const faces = () => ({ front: t('Recto', 'Front'), back: t('Verso', 'Back') });
+      const cardsN = (n) => n + ' ' + t(n === 1 ? 'fiche' : 'fiches', n === 1 ? 'card' : 'cards');
+      const dueN = (n) => n + ' ' + t('à réviser', 'ready');
+      function customColor(value) {
+        return typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value);
+      }
+      function deckFill(key) {
+        return customColor(key) ? key : palette[key][1];
+      }
+      function tone(d) {
+        const fill = deckFill(d.color);
+        const channels = [1, 3, 5].map((i) => {
+          const v = parseInt(fill.slice(i, i + 2), 16) / 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        const light = channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+        return (
+          '--tone:' +
+          (palette[d.color]?.[0] || fill) +
+          ';--tint:' +
+          fill +
+          ';--face-ink:' +
+          (light > 0.179 ? '#111111' : '#ffffff')
+        );
+      }
+      function badge(d) {
+        const n = readyCount(d);
+        return (
+          '<span class="badge ' +
+          (n ? '' : 'later') +
+          '">' +
+          (n ? dueN(n) : d.cards.length ? t('À jour', 'Up to date') : t('Vide', 'Empty')) +
+          '</span>'
+        );
+      }
+      function button(act, label, icon = '', cls = 'solid', value = '') {
+        return (
+          '<button type="button" class="btn ' +
+          cls +
+          '" data-act="' +
+          act +
+          '" data-value="' +
+          esc(value) +
+          '">' +
+          (icon ? ic(icon) : '') +
+          esc(label) +
+          '</button>'
+        );
+      }
+      function iconButton(act, label, icon) {
+        return (
+          '<button type="button" data-act="' +
+          act +
+          '" class="iconbtn" title="' +
+          esc(label) +
+          '" aria-label="' +
+          esc(label) +
+          '">' +
+          ic(icon) +
+          '</button>'
+        );
+      }
+      function toast(message) {
+        $('#toast').textContent = message;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => ($('#toast').textContent = ''), 3800);
+      }
+      function errorText(msg) {
+        const p = $('#err');
+        if (p) p.textContent = msg;
+        else toast(msg);
+      }
+      function errorMessage(e) {
+        return e instanceof Changed
+          ? e.message
+          : t(
+              'Enregistrement impossible. Vérifier l’espace disponible et réessayer.',
+              'Could not save. Check the available space and try again.',
+            );
+      }
+      function titleBar(title, copy, actions = '') {
+        return (
+          '<div class="titlebar"><div><h1>' +
+          esc(title) +
+          '</h1>' +
+          (copy ? '<p class="sub">' + esc(copy) + '</p>' : '') +
+          '</div>' +
+          actions +
+          '</div>'
+        );
+      }
+      function empty(title, body, actions) {
+        return (
+          '<div class="box empty">' +
+          ic('cards') +
+          '<h2>' +
+          esc(title) +
+          '</h2><p class="hint">' +
+          esc(body) +
+          '</p><div class="row">' +
+          actions +
+          '</div></div>'
+        );
+      }
+      function diagram(type) {
+        const grid =
+          '<path d="M5 5h63v57H5zM77 5h100v24H77zM77 37h100v25H77z" fill="#e7edf7" stroke="#30474c" stroke-width="2"/>';
+        const emphasis =
+          type === 'gutter'
+            ? '<path d="M72 4v59m4-30h102" stroke="#d99754" stroke-width="5"/>'
+            : type === 'caption'
+              ? '<rect x="11" y="11" width="48" height="15" rx="1" fill="#f3d9aa" stroke="#30474c"/><path d="M16 17h36m-36 4h26" stroke="#63716d"/>'
+              : '';
+        const lines =
+          type === 'strip'
+            ? '<g stroke="#30474c" stroke-width="2" fill="#ebe4cf"><path d="M4 13h51v40H4zM63 13h51v40H63zM122 13h56v40h-56z"/></g><path d="M6 60h169" stroke="#c68143" stroke-width="3"/>'
+            : grid +
+              '<path d="m6 51 24-19 13 10 12-8 12 10v17H6zM78 26l20-12 13 7 11-7 30 14H78z" fill="#9bb7df"/><circle cx="53" cy="20" r="6" fill="#caa36c"/><path d="M86 46h70m-70 6h52" stroke="#64748a" stroke-width="2"/>' +
+              emphasis;
+        return (
+          '<svg class="diagram" viewBox="0 0 182 68" role="img" aria-label="' +
+          esc(t('Schéma de cases de bande dessinée', 'Comic panel diagram')) +
+          '">' +
+          lines +
+          '</svg>'
+        );
+      }
+      function visual(s) {
+        if (s.image) {
+          const f = s.frame || defaultFrame();
+          return (
+            '<span class="pic"><svg viewBox="0 0 100 100" role="img" aria-label="' +
+            t('Image de la fiche', 'Card image') +
+            '"><image href="' +
+            s.image +
+            '" x="' +
+            (50 + 100 * f.x - 50 * f.zoom) +
+            '" y="' +
+            (50 + 100 * f.y - 50 * f.zoom) +
+            '" width="' +
+            100 * f.zoom +
+            '" height="' +
+            100 * f.zoom +
+            '"/></svg></span>'
+          );
+        }
+        return s.figure ? diagram(s.figure) : '';
+      }
+      function faceContent(s) {
+        return (
+          visual(s) +
+          (s.text
+            ? '<span class="side-text' + (s.text.length > 150 ? ' long' : '') + '">' + esc(s.text) + '</span>'
+            : '')
+        );
+      }
+      function chrome() {
+        document.documentElement.lang = lang;
+        $('#nav').innerHTML = [
+          ['decks', 'cards', t('Paquets', 'Decks')],
+          ['review', 'review', t('Réviser', 'Review')],
+        ]
+          .map(
+            ([k, i, label]) =>
+              '<button class="navbtn ' +
+              (view === k ? 'active' : '') +
+              '" data-act="nav" data-value="' +
+              k +
+              '" ' +
+              (view === k ? 'aria-current="page"' : '') +
+              '>' +
+              ic(i) +
+              label +
+              '</button>',
+          )
+          .join('');
+        $('#tools').innerHTML =
+          '<button data-act="lang" class="switch" aria-label="' +
+          t('Switch to English', 'Passer en français') +
+          '"><span class="' +
+          (lang === 'fr' ? 'on' : '') +
+          '">FR</span> / <span class="' +
+          (lang === 'en' ? 'on' : '') +
+          '">EN</span></button>' +
+          iconButton('info', t('Informations', 'Information'), 'info') +
+          iconButton('openCollection', t('Ouvrir une collection', 'Open a collection'), 'folder') +
+          iconButton('saveCollection', t('Sauvegarder tous les paquets', 'Save all decks'), 'disk');
+      }
+      function homePage() {
+        const newBtn = button('newDeck', t('Créer un paquet', 'Create a deck'), 'plus', 'red');
+        const top = titleBar(
+          t('Mes paquets', 'My decks'),
+          t(
+            'Créer des fiches recto-verso et organiser les révisions par thème.',
+            'Create double-sided flashcards and organise reviews by topic.',
+          ),
+          newBtn,
+        );
+        const tiles = state.decks
+          .map(
+            (x) =>
+              '<button class="deck-tile' +
+              (x.cover?.image ? ' illustrated' : '') +
+              '" style="' +
+              tone(x) +
+              '" data-act="open" data-value="' +
+              esc(x.id) +
+              '" title="' +
+              esc(x.name) +
+              '">' +
+              (x.cover?.image ? '<span class="pack-art">' + visual(x.cover) + '</span>' : '') +
+              '<strong>' +
+              esc(x.name) +
+              '</strong><span class="deck-meta">' +
+              x.cards.length +
+              ' ' +
+              t(x.cards.length === 1 ? 'carte' : 'cartes', x.cards.length === 1 ? 'card' : 'cards') +
+              '</span>' +
+              badge(x) +
+              '</button>',
+          )
+          .join('');
+
+        return (
+          top +
+          '<div class="section-head"><p class="hint">' +
+          t('Cliquer sur un paquet pour accéder à ses cartes.', 'Click a deck to open its cards.') +
+          '</p>' +
+          button('import', t('Importer un paquet', 'Import a deck'), 'folder', 'light small') +
+          '</div><div class="grid">' +
+          tiles +
+          '<button class="new-tile" data-act="newDeck">' +
+          ic('plus') +
+          t('Nouveau paquet', 'New deck') +
+          '</button></div>'
+        );
+      }
+      function cardList(d) {
+        const term = search.trim().toLocaleLowerCase(lang),
+          list = d.cards
+            .map((c, i) => ({ c, i }))
+            .filter(({ c }) =>
+              [c.front.text, c.back.text, c.note].some((s) => s.toLocaleLowerCase(lang).includes(term)),
+            );
+        if (!list.length)
+          return '<p class="box">' + t('Aucune fiche correspondante.', 'No matching cards.') + '</p>';
+        return (
+          '<div class="flash-grid">' +
+          list
+            .map(({ c }) => {
+              const question = c.front.text || t('Recto illustré', 'Front image');
+              const answer = c.back.text || t('Verso illustré', 'Back image');
+              const status =
+                c.review.result === 'new'
+                  ? t('Nouvelle', 'New')
+                  : isDue(c)
+                    ? t('À réviser', 'Ready')
+                    : dueText(c.review.due);
+              const label = esc([question, answer, status].join(' · '));
+              return (
+                '<button class="flash-tile" data-act="editCard" data-value="' +
+                esc(c.id) +
+                '" title="' +
+                label +
+                '" aria-label="' +
+                label +
+                '"><strong class="flash-label">' +
+                esc(question) +
+                '</strong><span class="flash-thumb">' +
+                (visual(c.front) || visual(c.back)) +
+                '</span><span class="flash-label">' +
+                esc(answer) +
+                '</span></button>'
+              );
+            })
+            .join('') +
+          '</div>'
+        );
+      }
+      function deckPage(d) {
+        const settings = iconButton('editDeck', t('Réglages du paquet', 'Deck settings'), 'edit');
+        const info =
+          '<div class="titlebar"><div><div class="deck-heading"><h1>' +
+          esc(d.name) +
+          '</h1>' +
+          settings +
+          '</div>' +
+          (d.description ? '<p class="sub">' + esc(d.description) + '</p>' : '') +
+          '</div></div>';
+        const actions =
+          button('export', t('Sauvegarder', 'Save'), 'disk', 'light small') +
+          (d.cards.length ? button('print', t('Exporter en PDF', 'Export PDF'), 'pdf', 'light small') : '');
+        const stats =
+          '<div class="box panel"><div><div class="row"><strong>' +
+          cardsN(d.cards.length) +
+          '</strong>' +
+          badge(d) +
+          '</div><p class="hint agenda-list">' +
+          agenda(d) +
+          '</p></div><div class="row">' +
+          actions +
+          (d.cards.length ? button('study', t('Réviser', 'Review'), 'review', 'solid small', d.id) : '') +
+          '</div></div>';
+        const section =
+          '<div class="section-head"><h2>' +
+          t('Les fiches', 'Cards') +
+          '</h2><div class="row">' +
+          (d.cards.length
+            ? '<input id="search" type="search" aria-label="' +
+              t('Rechercher une fiche', 'Search cards') +
+              '" placeholder="' +
+              t('Rechercher une fiche…', 'Search cards…') +
+              '" value="' +
+              esc(search) +
+              '">'
+            : '') +
+          button('newCard', t('Ajouter une fiche', 'Add a card'), 'plus', 'red') +
+          '</div></div>';
+        return (
+          '<button class="back" data-act="home">' +
+          ic('left') +
+          t('Tous les paquets', 'All decks') +
+          '</button>' +
+          info +
+          stats +
+          section +
+          '<div id="rows" style="' +
+          tone(d) +
+          '">' +
+          (d.cards.length
+            ? cardList(d)
+            : empty(
+                t('Première fiche', 'First card'),
+                t(
+                  'Écrire une question au recto et sa réponse au verso, ou importer une image sur chaque face.',
+                  'Write a question on the front and its answer on the back, or import an image on either side.',
+                ),
+                '',
+              )) +
+          '</div>'
+        );
+      }
+      function agenda(d) {
+        const dates = d.cards
+          .filter((c) => c.review.level > 0)
+          .map((c) => c.review.due)
+          .filter((x) => x > Date.now());
+        if (!dates.length)
+          return d.cards.some((c) => isDue(c))
+            ? t(
+                'Les fiches disponibles peuvent être révisées dès maintenant.',
+                'Available cards can be reviewed now.',
+              )
+            : t(
+                'Les rappels apparaîtront après la première révision.',
+                'Reminders will appear after the first review.',
+              );
+        return (
+          t('Prochain rappel', 'Next scheduled review') +
+          ' · ' +
+          esc(dueText(dates.reduce((a, b) => Math.min(a, b))))
+        );
+      }
+      function source(url, label) {
+        return (
+          '<a class="source" href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + ' ↗</a>'
+        );
+      }
+      const refs = {
+        bnf: 'https://catalogue.bnf.fr/ark:/12148/cb43591541t',
+        mortimer: 'https://en.wikipedia.org/wiki/Flashcard#History',
+        ebb: 'https://doi.org/10.1371/journal.pone.0120644',
+        leitner: 'https://www.uvic.ca/humanities/germanicslavic/assets/docs/07SchuetzeWeimer-Stuckmann-1.pdf',
+        spacing: 'https://www.yorku.ca/ncepeda/publications/CVRWP2008.pdf',
+      };
+      function rule(title, body, open = false) {
+        return (
+          '<details class="rule" ' +
+          (open ? 'open' : '') +
+          '><summary>' +
+          title +
+          '</summary><div class="rule-body">' +
+          body +
+          '</div></details>'
+        );
+      }
+      function learnPage() {
+        const description = t(
+          'Comprendre l’oubli, préparer une fiche et choisir quand la revoir.',
+          'Understand forgetting, design a card and decide when to review it.',
+        );
+        const steps = [
+          [
+            t('Recto', 'Front'),
+            t('Poser une question', 'Ask one question'),
+            t(
+              'Choisir une seule notion par fiche et poser une question précise.',
+              'Choose one concept per card and ask a specific question.',
+            ),
+          ],
+          [
+            t('Verso', 'Back'),
+            t('Formuler une réponse', 'Write an answer'),
+            t(
+              'Donner une réponse concise. Ajouter une image si elle aide à comprendre ou à mémoriser.',
+              'Give a concise answer. Add an image if it helps with understanding or recall.',
+            ),
+          ],
+          [
+            t('Révision', 'Review'),
+            t('Chercher de mémoire', 'Recall from memory'),
+            t(
+              'Dire ou écrire la réponse avant de retourner la carte. Choisir « Retenue » si elle est retrouvée, « À retenir » si elle manque.',
+              'Say or write the answer before turning the card over. Choose “Recalled” if it came to mind, or “Review again” if it did not.',
+            ),
+          ],
+        ];
+        const stepsHtml =
+          '<div class="section-head"><h2>' +
+          t('Construire une fiche de révision', 'Build a flashcard') +
+          '</h2>' +
+          button('newDeck', t('Créer un paquet', 'Create a deck'), 'plus', 'light small') +
+          '</div><div class="steps">' +
+          steps
+            .map(
+              ([k, h, p]) =>
+                '<article class="step-card"><div class="micro">' +
+                k +
+                '</div><h3>' +
+                h +
+                '</h3><p>' +
+                p +
+                '</p></article>',
+            )
+            .join('') +
+          '</div>';
+        const rhythm =
+          '<p>' +
+          t(
+            'Dans chaque mode de révision, une réponse retrouvée fait avancer la fiche d’un palier. Chaque délai part du jour de la réponse. Au dernier palier, revoir la fiche tous les 60 jours.',
+            'In every review mode, each successful recall advances the card one level. Each interval starts on the day of the answer. At the final level, review repeats every 60 days.',
+          ) +
+          '</p><div class="intervals">' +
+          intervals
+            .map(
+              (x) => '<span>' + x + ' ' + t(x === 1 ? 'jour' : 'jours', x === 1 ? 'day' : 'days') + '</span>',
+            )
+            .join('') +
+          '</div><p>' +
+          t(
+            'Chaque erreur ramène la fiche au palier 0. Elle est disponible dès la prochaine séance. Après le prochain succès, le délai repart à 1 jour. Ouvrir « Réviser » pour retrouver les fiches arrivées à échéance.',
+            'A missed answer resets the card to level 0. It is available for the next session. After the next success the interval starts again at 1 day. Open Review to see the cards that are due.',
+          ) +
+          '</p><p>' +
+          t(
+            'Ces délais sont des repères choisis pour l’application. L’espacement le plus efficace dépend notamment du temps pendant lequel on souhaite retenir la notion.',
+            'These intervals are defaults chosen for this app. Effective spacing depends in part on how long the information needs to be remembered.',
+          ) +
+          ' ' +
+          source(refs.spacing, 'Cepeda et al., 2008') +
+          '</p>';
+        const history = [
+          [
+            '1644',
+            t(
+              'En France, Jean Desmarets de Saint-Sorlin et Stefano Della Bella créent des jeux de cartes pour instruire le jeune Louis XIV. Dans le jeu de géographie, chaque carte associe une figure à un texte descriptif.',
+              'In France, Jean Desmarets de Saint-Sorlin and Stefano Della Bella create educational card games for the young Louis XIV. Each geography card pairs a figure with a short description.',
+            ),
+            refs.bnf,
+            'Bibliothèque nationale de France',
+          ],
+          [
+            '1834',
+            t(
+              'En Angleterre, Reading Disentangled de Favell Lee Mortimer associe images et sons pour apprendre à lire. Cet ouvrage est souvent cité parmi les précurseurs de la flashcard. L’attribution d’une invention unique reste incertaine.',
+              'In England, Favell Lee Mortimer’s Reading Disentangled pairs pictures and sounds to teach reading. It is often cited as a precursor to flashcards. Attribution to a single inventor remains uncertain.',
+            ),
+            refs.mortimer,
+            t('Historique des flashcards', 'Flashcard history'),
+          ],
+          [
+            '1885',
+            t(
+              'Hermann Ebbinghaus publie ses expériences sur la mémoire. Il apprend des séries de syllabes puis mesure le travail économisé lors du réapprentissage après différents délais. C’est l’origine de la courbe de l’oubli.',
+              'Hermann Ebbinghaus publishes his memory experiments. He learns lists of syllables and measures the effort saved when relearning them after different delays. This is the origin of the forgetting curve.',
+            ),
+            refs.ebb,
+            'Murre & Dros, 2015',
+          ],
+          [
+            '1972',
+            t(
+              'Sebastian Leitner décrit une boîte à compartiments pour classer les fiches. Une réponse retrouvée fait avancer la fiche vers un compartiment revu moins souvent. Une difficulté la ramène au début.',
+              'Sebastian Leitner describes a divided box for sorting flashcards. A correct answer moves a card into a compartment reviewed less often. A missed answer sends it back to the beginning.',
+            ),
+            refs.leitner,
+            'Schuetze & Weimer-Stuckmann',
+          ],
+        ];
+        return (
+          titleBar(t('Apprendre avec les flashcards', 'Learning with flashcards'), description) +
+          stepsHtml +
+          rule(
+            t('À quelle fréquence revoir une fiche ?', 'How often should a card return?'),
+            '<p>' +
+              t(
+                'Après un premier apprentissage, le souvenir s’estompe souvent vite au début, puis plus lentement. Espacer les essais de rappel aide à retrouver la réponse dans la durée.',
+                'After first learning something, memory often fades quickly at first, then more slowly. Spacing out attempts to recall the answer supports long-term learning.',
+              ) +
+              '</p>' +
+              rhythm,
+          ) +
+          rule(
+            t('Qui a inventé les flashcards ?', 'Who invented flashcards?'),
+            history
+              .map(
+                ([date, p, url, label]) =>
+                  '<div class="history-item"><strong>' +
+                  date +
+                  '</strong><div><p>' +
+                  p +
+                  '</p>' +
+                  source(url, label) +
+                  '</div></div>',
+              )
+              .join(''),
+          )
+        );
+      }
+      function shuffled(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+      function startingSide() {
+        return direction === 'mixed' ? (Math.random() < 0.5 ? 'front' : 'back') : direction;
+      }
+      const levels = [0, 1, 2, 3, 4, 5, 6];
+      let selectedLevels = new Set([0]);
+      // Figer la sélection au début de la séance pour que les changements de palier ne déplacent pas les fiches en cours.
+      function createSession(ids = null) {
+        const d = active();
+        if (!d) return null;
+        let cards = ids
+          ? d.cards.filter((c) => ids.includes(c.id))
+          : d.cards.filter((c) =>
+              scope === 'levels' ? selectedLevels.has(c.review.level) : scope === 'free' || isDue(c),
+            );
+        if (order === 'shuffle') cards = shuffled(cards);
+        if (order === 'desc') cards = [...cards].reverse();
+        if (order === 'due')
+          cards = [...cards].sort((a, b) => (a.review.due || Infinity) - (b.review.due || Infinity));
+        return {
+          deck: d.id,
+          items: cards.map((c) => ({ id: c.id, side: startingSide() })),
+          i: 0,
+          flipped: false,
+          known: 0,
+          missed: [],
+          shown: null,
+        };
+      }
+      function options(list, labels, val) {
+        return list
+          .map(
+            (k, i) =>
+              '<option value="' +
+              esc(k) +
+              '" ' +
+              (k === val ? 'selected' : '') +
+              '>' +
+              esc(labels[i]) +
+              '</option>',
+          )
+          .join('');
+      }
+      function selectField(label, key, html) {
+        return (
+          '<label class="field"><span>' +
+          label +
+          '</span><select id="' +
+          key +
+          '">' +
+          html +
+          '</select></label>'
+        );
+      }
+      function levelChart(d) {
+        const counts = levels.map(() => 0);
+        for (const card of d.cards) counts[card.review.level]++;
+        const columns = levels
+          .map((level) => {
+            const count = counts[level],
+              proportion = d.cards.length ? (100 * count) / d.cards.length : 0;
+            const label = t('Palier ', 'Level ') + level + ' · ' + cardsN(count);
+            return (
+              '<button type="button" class="level-column" data-act="level" data-value="' +
+              level +
+              '" aria-label="' +
+              esc(label) +
+              '" title="' +
+              esc(label) +
+              '" aria-pressed="' +
+              (scope === 'levels' && selectedLevels.has(level)) +
+              '"><b>' +
+              count +
+              '</b><span class="level-track"><i style="height:' +
+              proportion +
+              '%"></i></span><span>' +
+              level +
+              '</span></button>'
+            );
+          })
+          .join('');
+        return (
+          '<fieldset class="levels"><legend>' +
+          t('Paliers de mémorisation', 'Memory levels') +
+          '</legend><div class="level-chart">' +
+          columns +
+          '</div><p class="hint">' +
+          t(
+            'Sélectionner un ou plusieurs paliers pour les réviser ensemble.',
+            'Select one or more levels to review them together.',
+          ) +
+          '</p></fieldset>'
+        );
+      }
+      let mobileSettingsOpen = false;
+      function reviewSettings() {
+        const d = active();
+        const modeHint = {
+          due: t(
+            'Revoir les nouvelles fiches, celles du palier 0 et celles dont la date de rappel est arrivée.',
+            'Review new cards, level 0 cards and cards whose review date has arrived.',
+          ),
+          free: t(
+            'Revoir toutes les fiches du paquet. Chaque réponse met à jour le palier de la fiche.',
+            'Review every card in the deck. Each answer updates the card’s level.',
+          ),
+          levels: t(
+            'Revoir uniquement les fiches des paliers choisis dans le graphique.',
+            'Review only cards from the levels selected in the chart.',
+          ),
+        }[scope];
+        return (
+          '<div class="review-bar">' +
+          selectField(
+            t('Paquet à réviser', 'Study deck'),
+            'reviewDeck',
+            options(
+              state.decks.map((x) => x.id),
+              state.decks.map((x) => x.name),
+              d.id,
+            ),
+          ) +
+          '<span class="hint">' +
+          cardsN(d.cards.length) +
+          ' · ' +
+          dueN(readyCount(d)) +
+          '</span></div><section class="options" aria-labelledby="session-settings"><h2 id="session-settings">' +
+          '<span class="settings-heading">' + ic('settings') + t('Réglages de la séance', 'Session settings') + '</span>' +
+          '<button type="button" class="settings-toggle" data-act="toggleSettings" aria-controls="settings-body" aria-expanded="' + mobileSettingsOpen + '">' +
+          ic('settings') + t('Réglages de la séance', 'Session settings') + '</button>' +
+          '</h2><div id="settings-body" class="' + (mobileSettingsOpen ? 'expanded' : '') + '"><div class="review-controls">' +
+          '<div class="session-mode"><label class="field"><span>' +
+          t('Séance', 'Session') +
+          '</span><select id="scope" aria-describedby="scope-help">' +
+          options(
+            ['due', 'free', 'levels'],
+            [
+              t('Fiches à réviser aujourd’hui', 'Cards to review today'),
+              t('Tout le paquet', 'Whole deck'),
+              t('Paliers sélectionnés', 'Selected levels'),
+            ],
+            scope,
+          ) +
+          '</select></label><p class="hint" id="scope-help">' +
+          modeHint +
+          '</p></div>' +
+          selectField(
+            t('Face de départ', 'Starting side'),
+            'direction',
+            options(directions, [faces().front, faces().back, t('Aléatoire', 'Random')], direction),
+          ) +
+          selectField(
+            t('Ordre', 'Order'),
+            'order',
+            options(
+              orders,
+              [
+                t('Nouvelles d’abord', 'Newest first'),
+                t('Anciennes d’abord', 'Oldest first'),
+                t('Mélangé', 'Shuffled'),
+                t('Les fiches les plus en retard d’abord', 'Most overdue cards first'),
+              ],
+              order,
+            ),
+          ) +
+          selectField(
+            t('Retournement', 'Turn card over'),
+            'delay',
+            options(
+              delays,
+              delays.map((x) => (x ? x.toLocaleString(lang) + ' s' : t('Manuel', 'Manual'))),
+              delay,
+            ),
+          ) +
+          '</div>' +
+          levelChart(d) +
+          '</div></section>'
+        );
+      }
+      function reviewPage() {
+        const d = active();
+        if (!d)
+          return empty(
+            t('Première révision', 'First review'),
+            t('Créer un paquet pour commencer.', 'Create a deck to get started.'),
+            button('newDeck', t('Créer un paquet', 'Create a deck'), 'plus', 'red'),
+          );
+        const top = reviewSettings();
+        if (!d.cards.length)
+          return (
+            top +
+            empty(
+              t('Le paquet est vide', 'This deck is empty'),
+              t(
+                'Ajouter une première fiche pour lancer la révision.',
+                'Add the first card to begin reviewing.',
+              ),
+              button('newCard', t('Ajouter une fiche', 'Add a card'), 'plus', 'red'),
+            )
+          );
+        if (!session || session.deck !== d.id) session = createSession();
+        const s = session;
+        if (!s.items.length && scope === 'levels')
+          return (
+            top +
+            empty(
+              t('Aucune fiche sélectionnée', 'No cards selected'),
+              t('Choisir un palier contenant des fiches.', 'Choose a level containing cards.'),
+              '',
+            )
+          );
+        if (!s.items.length)
+          return (
+            top +
+            empty(
+              t('Le paquet est à jour', 'This deck is up to date'),
+              agenda(d),
+              button('practice', t('S’entraîner librement', 'Practise freely'), 'review', 'light'),
+            )
+          );
+        if (s.i === s.items.length)
+          return (
+            top +
+            empty(
+              t('Séance terminée', 'Session complete'),
+              t('Retenues', 'Recalled') +
+                ' · ' +
+                s.known +
+                '   /   ' +
+                t('À revoir', 'Review again') +
+                ' · ' +
+                s.missed.length,
+              (s.missed.length
+                ? button('retry', t('Reprendre les erreurs', 'Practise missed cards'), 'retry', 'solid')
+                : '') +
+                button('restart', t('Nouvelle séance', 'New session'), 'review', 'light') +
+                button('open', t('Voir le paquet', 'View deck'), 'cards', 'light', d.id),
+            ) +
+            '<p class="center hint agenda-list">' +
+            agenda(d) +
+            '</p>'
+          );
+        const item = s.items[s.i],
+          c = d.cards.find((x) => x.id === item.id);
+        if (!c) {
+          session = createSession();
+          return reviewPage();
+        }
+        if (!s.shown) s.shown = c;
+        const shown = s.shown,
+          first = item.side,
+          other = first === 'front' ? 'back' : 'front',
+          side = s.flipped ? other : first;
+        const grade = (ok) =>
+          button(
+            'grade',
+            ok ? t('Retenue', 'Recalled') : t('À retenir', 'Review again'),
+            ok ? 'check' : 'retry',
+            ok ? 'solid' : 'light',
+            ok ? 'known' : 'again',
+          );
+        const flip = button('flip', t('Retourner la fiche', 'Turn card over'), 'flip', 'solid');
+        const focusButton =
+          shown[side].image || shown[side].figure
+            ? iconButton('focusImage', t('Agrandir l’image', 'Enlarge image'), 'expand')
+            : '';
+        const paperTag = !s.flipped && !delay ? 'button' : 'div';
+        return (
+          top +
+          '<section class="study" style="' +
+          tone(d) +
+          '"><div class="study-head"><span>' +
+          t('Fiche', 'Card') +
+          ' ' +
+          (s.i + 1) +
+          ' / ' +
+          s.items.length +
+          '</span>' +
+          button('end', t('Quitter la séance', 'End session'), '', 'bare small') +
+          '</div><div class="track"><span style="width:' +
+          (100 * s.i) / s.items.length +
+          '%"></span></div><div class="counters"><span>← ' +
+          t('À revoir', 'Review again') +
+          ' · ' +
+          s.missed.length +
+          '</span><span>' +
+          t('Retenues', 'Recalled') +
+          ' · ' +
+          s.known +
+          ' →</span></div><div class="study-stage"><' +
+          paperTag +
+          ' class="study-paper ' +
+          (side === 'front' ? 'deck-front ' : '') +
+          (s.flipped ? 'answer' : '') +
+          '" ' +
+          (paperTag === 'button' ? 'data-act="flip"' : '') +
+          '><span class="facebar"><span class="side-label">' +
+          faces()[side] +
+          '</span><span class="micro">' +
+          (t('Palier ', 'Level ') + shown.review.level) +
+          '</span></span><span class="side-body">' +
+          faceContent(shown[side]) +
+          '</span>' +
+          (s.flipped && shown[first].text
+            ? '<small class="reminder">' + esc(shown[first].text) + '</small>'
+            : '') +
+          '</' +
+          paperTag +
+          '>' +
+          focusButton +
+          '</div>' +
+          (s.flipped && shown.note ? '<p class="review-note">' + esc(shown.note) + '</p>' : '') +
+          '<div class="actions">' +
+          (s.flipped
+            ? grade(false) + grade(true)
+            : delay
+              ? '<span class="hint">' +
+                ic('clock') +
+                ' ' +
+                t('Retournement automatique', 'Automatic reveal') +
+                ' · ' +
+                delay.toLocaleString(lang) +
+                ' s</span>'
+              : flip) +
+          '</div>' +
+          (s.flipped
+            ? '<p class="center hint">' +
+              t(
+                'Balayer la fiche vers la gauche ou la droite, ou utiliser les boutons.',
+                'Swipe the card left or right, or use the buttons.',
+              ) +
+              '</p>'
+            : '') +
+          '</section>'
+        );
+      }
+      function fitReviewCard() {
+        const card = main.querySelector('.study-paper');
+        if (!card) return;
+        const target = Math.round((card.getBoundingClientRect().width * 88) / 63);
+        card.style.setProperty('--card-height', target + 'px');
+        const label = card.querySelector('.side-text');
+        if (!label) return;
+        const preferred = label.classList.contains('long') ? 17 : 23;
+        card.style.setProperty('--fit-image', '145px');
+        function setSize(size) {
+          card.style.setProperty('--fit-size', size + 'px');
+        }
+        setSize(preferred);
+        if (card.offsetHeight <= target + 1) return;
+        setSize(14);
+        if (card.offsetHeight > target + 1) card.style.setProperty('--fit-image', '96px');
+        // Keep the entire answer readable by letting exceptionally long cards grow at 14 px.
+        let low = 14,
+          high = preferred;
+        while (low < high) {
+          const mid = Math.ceil((low + high) / 2);
+          setSize(mid);
+          if (card.offsetHeight <= target + 1) low = mid;
+          else high = mid - 1;
+        }
+        setSize(low);
+      }
+      window.addEventListener('resize', fitReviewCard);
+      function flipCard(automatic = false) {
+        if (view !== 'review' || !session || session.flipped || session.i >= session.items.length) return;
+        session.flipped = true;
+        const study = main.querySelector('.study');
+        if (automatic && study) {
+          // Keep an open settings panel and its focused select intact when the timer expires.
+          const template = document.createElement('template');
+          template.innerHTML = reviewPage();
+          study.replaceWith(template.content.querySelector('.study'));
+          fitReviewCard();
+          schedule();
+        } else {
+          draw();
+          main.querySelector('[data-act="grade"]')?.focus({ preventScroll: true });
+        }
+      }
+      async function grade(ok) {
+        if (!session?.flipped || busy) return;
+        const s = session,
+          c = s.shown;
+        if (!c) return;
+        busy = true;
+        try {
+          await mutate((next) => {
+            const target = requiredDeck(s.deck, next).cards.find((x) => x.id === c.id);
+            if (!same(target, c)) changed();
+            target.review = nextReview(target, ok);
+          });
+          if (ok) s.known++;
+          else s.missed.push(c.id);
+          s.i++;
+          s.flipped = false;
+          s.shown = null;
+          draw();
+          main
+            .querySelector('.study-paper[data-act="flip"],[data-act="retry"],[data-act="restart"]')
+            ?.focus({ preventScroll: true });
+        } catch (e) {
+          if (e instanceof Changed) {
+            await refresh();
+            session = null;
+            draw();
+          }
+          toast(errorMessage(e));
+        } finally {
+          busy = false;
+        }
+      }
+      function schedule() {
+        clearTimeout(timer);
+        clearTimeout(nextTick);
+        if (document.hidden || modal.open) return;
+        if (view === 'review' && delay && session && !session.flipped && session.i < session.items.length) {
+          const s = session;
+          timer = setTimeout(() => {
+            if (!document.hidden && !modal.open && s === session) flipCard(true);
+          }, delay * 1000);
+        }
+        // Wake up at the next actual deadline, even when the application stays open overnight.
+        const now = Date.now();
+        let next = Infinity;
+        for (const d of state.decks)
+          for (const c of d.cards) if (c.review.due > now) next = Math.min(next, c.review.due);
+        if (Number.isFinite(next))
+          nextTick = setTimeout(
+            () => {
+              if (view === 'review' && !session?.items.length) session = null;
+              if (
+                (view === 'review' && session?.i < session?.items.length) ||
+                document.activeElement?.id === 'search'
+              ) {
+                schedule();
+                return;
+              }
+              draw();
+            },
+            Math.max(30, Math.min(next - now + 30, 2147480000)),
+          );
+      }
+      function draw() {
+        chrome();
+        const d = active();
+        if (!d) detail = false;
+        main.innerHTML =
+          (mode === 'memory'
+            ? '<p class="notice">' +
+              t(
+                'Stockage local indisponible. Exporter le paquet en JSON avant de fermer la page.',
+                'Local storage is unavailable. Export the deck as JSON before closing the page.',
+              ) +
+              '</p>'
+            : '') + (view === 'review' ? reviewPage() : detail && d ? deckPage(d) : homePage());
+        fitReviewCard();
+        schedule();
+      }
+      function openModal(type, title, html, wide = false) {
+        returnFocus = document.activeElement;
+        dialogType = type;
+        dirty = false;
+        modal.className = wide ? 'editor' : '';
+        modal.innerHTML =
+          '<div class="dialog-head"><h2 id="modal-title">' +
+          esc(title) +
+          '</h2>' +
+          iconButton('close', t('Fermer', 'Close'), 'close') +
+          '</div><div class="dialog-content">' +
+          html +
+          '<p class="field-err" id="err" role="alert"></p></div>';
+        if (!modal.open) modal.showModal();
+        schedule();
+        const field = modal.querySelector('input:not([type="file"]),textarea');
+        if (field) field.focus({ preventScroll: true });
+      }
+      function closeModal(force = false) {
+        if (!force && (busy || loadingPicture)) return false;
+        if (
+          !force &&
+          dirty &&
+          !confirm(t('Fermer sans enregistrer les modifications ?', 'Close and discard the changes?'))
+        )
+          return false;
+        dirty = false;
+        draft = null;
+        pendingImport = null;
+        editOriginal = null;
+        dialogType = '';
+        modal.close();
+        if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+        schedule();
+        return true;
+      }
+      modal.addEventListener('cancel', (e) => {
+        e.preventDefault();
+        closeModal();
+      });
+      function deckFields(d) {
+        return { name: d.name, description: d.description, color: d.color, cover: d.cover || null };
+      }
+      function deckDialog(edit) {
+        dialogDeck = edit ? active().id : '';
+        const d = edit ? active() : { name: '', description: '', color: 'blue' };
+        editOriginal = edit ? deckFields(d) : null;
+        draft = { ...deckFields(d), cover: { ...(d.cover || blankSide()) } };
+        const text = edit ? t('Modifier le paquet', 'Edit deck') : t('Créer un paquet', 'Create a deck');
+        openModal(
+          'deck',
+          text,
+          '<form id="deck-form"><label class="field"><span>' +
+            t('Nom du paquet', 'Deck name') +
+            '</span><input id="deckName" placeholder="' +
+            t('Nom du paquet', 'Deck name') +
+            '" required maxlength="100" value="' +
+            esc(d.name) +
+            '"></label><label class="field"><span>' +
+            t('Description (facultatif)', 'Description (optional)') +
+            '</span><textarea id="desc" maxlength="400" rows="2">' +
+            esc(d.description) +
+            '</textarea></label><div class="cover-editor"><span class="legend">' +
+            t('Image de couverture', 'Cover image') +
+            '</span>' +
+            imageTools('cover', draft.cover) +
+            '<input id="imagefile" hidden type="file" accept="image/*"></div><span class="legend">' +
+            t('Fond du paquet et recto des cartes', 'Deck and card front colour') +
+            '</span><div class="choices">' +
+            Object.entries(palette)
+              .map(
+                ([k, p]) =>
+                  '<button type="button" class="swatch" data-act="color" data-value="' +
+                  k +
+                  '" style="--tone:' +
+                  p[1] +
+                  '" aria-label="' +
+                  t(p[2], p[3]) +
+                  '" title="' +
+                  t(p[2], p[3]) +
+                  '" aria-pressed="' +
+                  (k === d.color) +
+                  '"></button>',
+              )
+              .join('') +
+            '<label class="picker">' +
+            t('Personnaliser', 'Custom colour') +
+            ' <input type="color" id="deckColor" value="' +
+            deckFill(d.color) +
+            '"></label></div><div class="dialog-actions">' +
+            (edit ? button('deleteDeck', t('Supprimer', 'Delete'), '', 'bare delete') : '') +
+            button('close', t('Annuler', 'Cancel'), '', 'light') +
+            '<button type="submit" class="btn red">' +
+            ic(edit ? 'check' : 'plus') +
+            (edit ? t('Enregistrer', 'Save') : t('Créer le paquet', 'Create deck')) +
+            '</button></div></form>',
+        );
+      }
+      async function saveDeck() {
+        const name = $('#deckName').value.trim(),
+          desc = $('#desc').value.trim(),
+          color = draft.color,
+          key = dialogDeck || id();
+        if (!name) {
+          errorText(t('Donner un nom au paquet.', 'Give the deck a name.'));
+          $('#deckName').focus();
+          return;
+        }
+        await mutate((s) => {
+          if (dialogDeck) {
+            const d = requiredDeck(key, s);
+            if (!same(editOriginal, deckFields(d))) changed();
+            Object.assign(d, {
+              name,
+              description: desc,
+              color,
+              cover: draft.cover.image ? draft.cover : null,
+              example: false,
+            });
+          } else
+            s.decks.push({
+              id: key,
+              name,
+              description: desc,
+              color,
+              cover: draft.cover.image ? draft.cover : null,
+              example: false,
+              cards: [],
+            });
+        });
+        closeModal(true);
+        openDeck(key);
+        toast(t('Paquet enregistré.', 'Deck saved.'));
+      }
+      function imageTools(key, s) {
+        return (
+          '<div class="image-preview" id="' +
+          key +
+          'Preview">' +
+          visual(s) +
+          '</div><div class="row">' +
+          button('image', t('Importer une image', 'Import image'), 'image', 'light small', key) +
+          '<button type="button" class="btn bare small" data-act="crop" data-value="' +
+          key +
+          '" ' +
+          (!s.image ? 'hidden' : '') +
+          '>' +
+          t('Recadrer', 'Crop') +
+          '</button><button type="button" class="btn bare small delete" data-act="removeImage" data-value="' +
+          key +
+          '" ' +
+          (!s.image && !s.figure ? 'hidden' : '') +
+          '>' +
+          t('Retirer', 'Remove') +
+          '</button></div>'
+        );
+      }
+      function editorSide(key) {
+        const s = draft[key];
+        return (
+          '<section class="side-editor"><h3>' +
+          ic(key === 'front' ? 'cards' : 'flip') +
+          faces()[key] +
+          '</h3><label class="field"><span>' +
+          t(key === 'front' ? 'Question' : 'Réponse', key === 'front' ? 'Question' : 'Answer') +
+          '</span><textarea id="' +
+          key +
+          'Text" rows="3" maxlength="2500" placeholder="' +
+          t(
+            key === 'front' ? 'Écrire la question…' : 'Écrire la réponse…',
+            key === 'front' ? 'Write the question…' : 'Write the answer…',
+          ) +
+          '">' +
+          esc(s.text) +
+          '</textarea></label>' +
+          imageTools(key, s) +
+          '</section>'
+        );
+      }
+      function cardDialog(card) {
+        const d = active();
+        if (!d) return;
+        dialogDeck = d.id;
+        editOriginal = card || null;
+        draft = card ? JSON.parse(JSON.stringify(card)) : blankCard();
+        openModal(
+          'card',
+          card ? t('Modifier la fiche', 'Edit card') : t('Ajouter une fiche', 'Add a card'),
+          '<form id="card-form"><div class="editor-grid">' +
+            editorSide('front') +
+            editorSide('back') +
+            '</div><input id="imagefile" hidden type="file" accept="image/*"><label class="field note-field"><span>' +
+            t('Note au verso de révision (facultatif)', 'Review note shown with the answer (optional)') +
+            '</span><textarea id="note" rows="2" maxlength="2000">' +
+            esc(draft.note) +
+            '</textarea></label><div class="dialog-actions">' +
+            (card ? button('deleteCard', t('Supprimer', 'Delete'), '', 'bare delete') : '') +
+            button('close', t('Annuler', 'Cancel'), '', 'light') +
+            '<button type="submit" class="btn red">' +
+            ic('check') +
+            t('Enregistrer la fiche', 'Save card') +
+            '</button></div></form>',
+          true,
+        );
+      }
+      function updateImageTools(side) {
+        const s = draft[side];
+        $('#' + side + 'Preview').innerHTML = visual(s);
+        modal.querySelector('[data-act="crop"][data-value="' + side + '"]').hidden = !s.image;
+        modal.querySelector('[data-act="removeImage"][data-value="' + side + '"]').hidden =
+          !s.image && !s.figure;
+      }
+      // Réduire la source avant le recadrage. Le cadre est sauvegardé séparément et la même image sert à la révision et au PDF.
+      async function importImage(file) {
+        if (!file || !draft || loadingPicture) return;
+        loadingPicture = true;
+        const url = URL.createObjectURL(file);
+        const target = modal.querySelector('button[type="submit"]');
+        target.disabled = true;
+        try {
+          const img = new Image();
+          await new Promise((ok, fail) => {
+            img.onload = ok;
+            img.onerror = fail;
+            img.src = url;
+          });
+          const { naturalWidth: w, naturalHeight: h } = img;
+          const scale = Math.min(1, 600 / Math.max(w, h), 450 / Math.min(w, h));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = 'white';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          await openCrop(canvas.toDataURL('image/jpeg', 0.85));
+          errorText('');
+        } catch {
+          errorText(
+            t(
+              'Image illisible. Essayer un fichier PNG ou JPEG.',
+              'Unable to open the image. Try a PNG or JPEG file.',
+            ),
+          );
+        } finally {
+          URL.revokeObjectURL(url);
+          loadingPicture = false;
+          target.disabled = false;
+          $('#imagefile').value = '';
+        }
+      }
+      async function saveCard() {
+        if (loadingPicture) return;
+        for (const side of ['front', 'back']) {
+          draft[side].text = $('#' + side + 'Text').value.trim();
+          if (!hasContent(draft[side])) {
+            errorText(
+              t('Ajouter un texte ou une image sur le ', 'Add text or an image on the ') +
+                faces()[side].toLowerCase() +
+                '.',
+            );
+            $('#' + side + 'Text').focus();
+            return;
+          }
+        }
+        draft.note = $('#note').value.trim();
+        const c = draft,
+          k = dialogDeck;
+        await mutate((s) => {
+          const d = requiredDeck(k, s),
+            i = d.cards.findIndex((x) => x.id === c.id);
+          if (editOriginal) {
+            const current = d.cards[i];
+            if (
+              !current ||
+              !same(current.front, editOriginal.front) ||
+              !same(current.back, editOriginal.back) ||
+              current.note !== editOriginal.note
+            )
+              changed();
+            const modified = !same(c.front, current.front) || !same(c.back, current.back);
+            d.cards[i] = { ...c, review: modified ? blankReview() : current.review };
+          } else d.cards.push(c);
+        });
+        closeModal(true);
+        openDeck(k);
+        toast(t('Fiche enregistrée.', 'Card saved.'));
+      }
+      async function removeItem(isDeck) {
+        const k = dialogDeck,
+          d = active(),
+          oldCard = editOriginal;
+        const message = isDeck
+          ? t(
+              'Supprimer le paquet « ' + d.name + ' », ses fiches et leur progression ?',
+              'Delete “' + d.name + '”, its cards and their progress?',
+            )
+          : t('Supprimer cette fiche et sa progression ?', 'Delete this card and its progress?');
+        if (!confirm(message)) return;
+        await mutate((s) => {
+          const current = requiredDeck(k, s);
+          if (isDeck) {
+            if (!same(current, d)) changed();
+            s.decks = s.decks.filter((x) => x.id !== k);
+          } else {
+            if (
+              !same(
+                current.cards.find((x) => x.id === oldCard.id),
+                oldCard,
+              )
+            )
+              changed();
+            current.cards = current.cards.filter((x) => x.id !== oldCard.id);
+          }
+        });
+        closeModal(true);
+        if (isDeck) {
+          activeId = state.decks[0]?.id || '';
+          goHome();
+        } else openDeck(k);
+        savePrefs();
+      }
+      function navigate(next) {
+        view = next;
+        detail = false;
+        search = '';
+        session = null;
+        if (next === 'review') scope = 'due';
+        draw();
+        window.scrollTo(0, 0);
+      }
+      function openDeck(k) {
+        if (!getDeck(k)) return;
+        activeId = k;
+        savePrefs();
+        detail = true;
+        view = 'decks';
+        search = '';
+        session = null;
+        draw();
+        window.scrollTo(0, 0);
+      }
+      function goHome() {
+        navigate('decks');
+      }
+      function defaultFrame() {
+        return { x: 0, y: 0, zoom: 1 };
+      }
+      // Exprimer le cadrage dans un carré unité afin de le reproduire à toute résolution.
+      function framedRect(image, frame = defaultFrame()) {
+        frame = frame || defaultFrame();
+        const max = Math.max(image.naturalWidth, image.naturalHeight),
+          w = (image.naturalWidth / max) * frame.zoom,
+          h = (image.naturalHeight / max) * frame.zoom;
+        return { x: (1 - w) / 2 + frame.x, y: (1 - h) / 2 + frame.y, w, h };
+      }
+      function drawFramedImage(ctx, image, frame, x, y, size) {
+        const r = framedRect(image, frame);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, size, size);
+        ctx.clip();
+        ctx.drawImage(image, x + r.x * size, y + r.y * size, r.w * size, r.h * size);
+        ctx.restore();
+      }
+      function clampFrame(image, frame) {
+        const next = {
+            x: frame.x,
+            y: frame.y,
+            zoom: Math.max(0.1, Math.min(8, frame.zoom)),
+          },
+          r = framedRect(image, next);
+        next.x = Math.max(-(1 + r.w) / 2 + 0.05, Math.min((1 + r.w) / 2 - 0.05, next.x));
+        next.y = Math.max(-(1 + r.h) / 2 + 0.05, Math.min((1 + r.h) / 2 - 0.05, next.y));
+        return next;
+      }
+      function renderCrop() {
+        if (!cropWorking) return;
+        const canvas = $('#crop-canvas'),
+          ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawFramedImage(ctx, cropWorking.image, cropWorking.frame, 0, 0, canvas.width);
+        $('#crop-zoom').value = cropWorking.frame.zoom;
+        $('#crop-percent').textContent = Math.round(cropWorking.frame.zoom * 100) + ' %';
+      }
+      function setCropFrame(frame) {
+        if (!cropWorking) return;
+        cropWorking.frame = clampFrame(cropWorking.image, frame);
+        renderCrop();
+      }
+      function cropZoomAt(zoom, point = { x: 0.5, y: 0.5 }) {
+        if (!cropWorking) return;
+        const f = cropWorking.frame,
+          z = Math.max(0.1, Math.min(8, zoom)),
+          factor = z / f.zoom;
+        setCropFrame({
+          zoom: z,
+          x: point.x - 0.5 - (point.x - 0.5 - f.x) * factor,
+          y: point.y - 0.5 - (point.y - 0.5 - f.y) * factor,
+        });
+      }
+      function cropPoint(e) {
+        const r = $('#crop-canvas').getBoundingClientRect();
+        return {
+          x: (e.clientX - r.left) / r.width,
+          y: (e.clientY - r.top) / r.height,
+        };
+      }
+      function resetCropGesture() {
+        if (!cropWorking) return;
+        const pts = [...cropPointers.values()],
+          frame = { ...cropWorking.frame };
+        if (pts.length >= 2) {
+          cropGesture = {
+            kind: 'pinch',
+            frame,
+            distance: Math.max(0.001, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)),
+            mid: {
+              x: (pts[0].x + pts[1].x) / 2,
+              y: (pts[0].y + pts[1].y) / 2,
+            },
+          };
+        } else if (pts.length === 1) cropGesture = { kind: 'pan', frame, point: pts[0] };
+        else cropGesture = null;
+      }
+      let cropWorking = null,
+        cropGesture = null;
+      const cropPointers = new Map();
+      async function openCrop(src, frame = defaultFrame()) {
+        const image = new Image();
+        await new Promise((ok, fail) => {
+          image.onload = ok;
+          image.onerror = fail;
+          image.src = src;
+        });
+        const dialog = $('#crop-dialog');
+        cropWorking = { src, image, frame: { ...frame } };
+        dialog.innerHTML = `<h2 id="crop-title">${t('Recadrer l’image', 'Crop image')}</h2>
+    <p>${t('Faire glisser pour déplacer. Pincer pour zoomer.', 'Drag to move. Pinch to zoom.')}</p>
+    <canvas id="crop-canvas" width="512" height="512" tabindex="0" aria-labelledby="crop-title"></canvas>
+    <div class="crop-tools"><button class="minor" id="crop-minus" aria-label="${t('Réduire', 'Zoom out')}">−</button>
+    <input type="range" id="crop-zoom" aria-label="Zoom" min=".1" max="8" step=".01">
+    <button class="minor" id="crop-plus" aria-label="${t('Agrandir', 'Zoom in')}">+</button><output id="crop-percent"></output></div>
+    <div class="btnrow"><button id="crop-reset" class="minor">${t('Réinitialiser le cadrage', 'Reset framing')}</button>
+    <button id="crop-cancel" class="minor">${t('Annuler', 'Cancel')}</button><button id="crop-apply" class="btn">${t('Appliquer', 'Apply')}</button></div>`;
+        bindCropControls();
+        dialog.showModal();
+        renderCrop();
+        $('#crop-canvas').focus();
+      }
+      function bindCropControls() {
+        $('#crop-canvas').addEventListener('pointerdown', (e) => {
+          if (!cropWorking || e.button !== 0) return;
+          e.preventDefault();
+          $('#crop-canvas').focus({ preventScroll: true });
+          cropPointers.set(e.pointerId, cropPoint(e));
+          $('#crop-canvas').setPointerCapture(e.pointerId);
+          resetCropGesture();
+        });
+        $('#crop-canvas').addEventListener('pointermove', (e) => {
+          if (!cropPointers.has(e.pointerId) || !cropGesture) return;
+          e.preventDefault();
+          cropPointers.set(e.pointerId, cropPoint(e));
+          const pts = [...cropPointers.values()],
+            g = cropGesture;
+          if (g.kind === 'pinch' && pts.length >= 2) {
+            const z = Math.max(
+                0.1,
+                Math.min(
+                  8,
+                  (g.frame.zoom * Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y)) / g.distance,
+                ),
+              ),
+              factor = z / g.frame.zoom;
+            setCropFrame({
+              zoom: z,
+              x: (pts[0].x + pts[1].x) / 2 - 0.5 - (g.mid.x - 0.5 - g.frame.x) * factor,
+              y: (pts[0].y + pts[1].y) / 2 - 0.5 - (g.mid.y - 0.5 - g.frame.y) * factor,
+            });
+          } else if (g.kind === 'pan')
+            setCropFrame({
+              ...g.frame,
+              x: g.frame.x + pts[0].x - g.point.x,
+              y: g.frame.y + pts[0].y - g.point.y,
+            });
+        });
+        for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+          $('#crop-canvas').addEventListener(name, (e) => {
+            cropPointers.delete(e.pointerId);
+            resetCropGesture();
+          });
+        $('#crop-canvas').addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault();
+            if (cropWorking) cropZoomAt(cropWorking.frame.zoom * Math.exp(-e.deltaY * 0.003), cropPoint(e));
+          },
+          { passive: false },
+        );
+        $('#crop-canvas').addEventListener('keydown', (e) => {
+          if (!cropWorking) return;
+          const f = cropWorking.frame,
+            step = e.shiftKey ? 0.1 : 0.02;
+          if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+            e.preventDefault();
+            setCropFrame({
+              ...f,
+              x: f.x + (e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0),
+              y: f.y + (e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0),
+            });
+          } else if (e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            cropZoomAt(f.zoom * 1.15);
+          } else if (e.key === '-') {
+            e.preventDefault();
+            cropZoomAt(f.zoom / 1.15);
+          }
+        });
+        $('#crop-zoom').oninput = (e) => cropZoomAt(Number(e.target.value));
+        $('#crop-minus').onclick = () => {
+          if (cropWorking) cropZoomAt(cropWorking.frame.zoom / 1.15);
+        };
+        $('#crop-plus').onclick = () => {
+          if (cropWorking) cropZoomAt(cropWorking.frame.zoom * 1.15);
+        };
+
+        $('#crop-reset').onclick = () => setCropFrame(defaultFrame());
+        $('#crop-cancel').onclick = () => $('#crop-dialog').close();
+        $('#crop-apply').onclick = () => {
+          draft[imageSide].image = cropWorking.src;
+          draft[imageSide].frame = { ...cropWorking.frame };
+          draft[imageSide].figure = '';
+          dirty = true;
+          updateImageTools(imageSide);
+          $('#crop-dialog').close();
+        };
+      }
+      $('#crop-dialog').addEventListener('close', () => {
+        cropWorking = null;
+        cropGesture = null;
+        cropPointers.clear();
+      });
+
+      const format = 'eigrutel-flashcards';
+      const collectionFormat = 'eigrutel-flashcards-collection';
+      function exportDeck(collection = false) {
+        const d = active();
+        if (!collection && !d) return;
+        const data = collection
+          ? { format: collectionFormat, version: 1, decks: state.decks, activeId: d?.id || '' }
+          : { format, version: 1, deck: d };
+        const filename = collection ? 'flashcards-collection' : d.name;
+        const url = URL.createObjectURL(
+            new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+          ),
+          a = document.createElement('a');
+        a.href = url;
+        a.download = (filename.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').trim() || 'flashcards') + '.json';
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      }
+      // Valider le contenu du JSON avant toute écriture dans les paquets locaux.
+      function checkedDeck(data) {
+        const check = (v) => {
+          if (!v) throw Error('format');
+        };
+        const isText = (v, len) => typeof v === 'string' && v.length <= len;
+        const isId = (v) => typeof v === 'string' && /^[a-z0-9_-]{1,120}$/i.test(v);
+        check(data?.format === format && data.version === 1);
+        const d = data.deck;
+        check(
+          d &&
+            isId(d.id) &&
+            isText(d.name, 100) &&
+            d.name.trim() &&
+            isText(d.description ?? '', 400) &&
+            (Object.hasOwn(palette, d.color) || customColor(d.color)) &&
+            Array.isArray(d.cards),
+        );
+        const keys = new Set();
+        function side(input) {
+          check(input && isText(input.text ?? '', 2500));
+          const text = (input.text || '').trim(),
+            image = input.image ?? '',
+            figure = input.figure ?? '';
+          check(
+            typeof image === 'string' &&
+              (!image || /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)),
+          );
+          check(['', 'gutter', 'caption', 'strip'].includes(figure));
+          let frame = null;
+          if (input.frame != null) {
+            const f = input.frame;
+            check(
+              image &&
+                [f.x, f.y, f.zoom].every(Number.isFinite) &&
+                Math.abs(f.x) <= 4.5 &&
+                Math.abs(f.y) <= 4.5 &&
+                f.zoom >= 0.1 &&
+                f.zoom <= 8,
+            );
+            frame = { x: f.x, y: f.y, zoom: f.zoom };
+          }
+          const s = { text, image, figure, frame };
+          check(hasContent(s));
+          return s;
+        }
+        function review(r) {
+          if (r == null) return blankReview();
+          check(
+            Number.isInteger(r.level) &&
+              r.level >= 0 &&
+              r.level <= intervals.length &&
+              [r.due, r.last].every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 8640000000000000) &&
+              Number.isSafeInteger(r.seen) &&
+              r.seen >= 0 &&
+              ['new', 'known', 'again'].includes(r.result),
+          );
+          check(
+            r.result === 'new'
+              ? r.level === 0 && r.due === 0 && r.seen === 0
+              : r.due > 0 && r.seen > 0 && (r.result === 'known' ? r.level > 0 : r.level === 0),
+          );
+          return { level: r.level, due: r.due, last: r.last, result: r.result, seen: r.seen };
+        }
+        const cards = d.cards.map((c) => {
+          check(c && isId(c.id) && !keys.has(c.id) && isText(c.note ?? '', 2000));
+          keys.add(c.id);
+          return {
+            id: c.id,
+            front: side(c.front),
+            back: side(c.back),
+            note: c.note ?? '',
+            review: review(c.review),
+          };
+        });
+        return {
+          id: d.id,
+          name: d.name.trim(),
+          description: (d.description || '').trim(),
+          color: d.color,
+          cover: d.cover ? side(d.cover) : null,
+          example: false,
+          cards,
+        };
+      }
+      async function openCollectionFile(file) {
+        if (!file) return;
+        try {
+          const data = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+          if (data?.format !== collectionFormat || data.version !== 1 || !Array.isArray(data.decks))
+            throw Error();
+          const decks = data.decks.map((deck) => checkedDeck({ format, version: 1, deck }));
+          if (new Set(decks.map((d) => d.id)).size !== decks.length) throw Error();
+          await refresh();
+          editOriginal = state.decks;
+          pendingImport = {
+            decks,
+            activeId: decks.some((d) => d.id === data.activeId) ? data.activeId : decks[0]?.id || '',
+          };
+          const message = t(
+            'Ouvrir les paquets du fichier (' +
+              decks.length +
+              ') et remplacer la collection actuelle (' +
+              state.decks.length +
+              ' paquets) ?',
+            'Open the decks in this file (' +
+              decks.length +
+              ') and replace the current collection (' +
+              state.decks.length +
+              ' decks)?',
+          );
+          openModal(
+            'collection',
+            t('Ouvrir une collection', 'Open a collection'),
+            '<p>' +
+              message +
+              '</p><div class="dialog-actions">' +
+              button('close', t('Annuler', 'Cancel'), '', 'light') +
+              button('restoreCollection', t('Ouvrir la collection', 'Open collection'), 'folder') +
+              '</div>',
+          );
+        } catch {
+          openModal(
+            'invalid',
+            t('Ouverture impossible', 'Could not open'),
+            '<p>' +
+              t(
+                'Choisir une sauvegarde de collection Flashcards. Pour un seul paquet, utiliser « Importer un paquet » dans Mes paquets.',
+                'Choose a Flashcards collection backup. For a single deck, use “Import a deck” in My decks.',
+              ) +
+              '</p>',
+          );
+        } finally {
+          $('#collectionFile').value = '';
+        }
+      }
+      async function restoreCollection() {
+        const incoming = pendingImport;
+        await mutate((s) => {
+          if (!same(s.decks, editOriginal)) changed();
+          s.decks = incoming.decks;
+        });
+        activeId = incoming.activeId;
+        savePrefs();
+        closeModal(true);
+        goHome();
+        toast(t('Collection ouverte.', 'Collection opened.'));
+      }
+      async function handleImport(file) {
+        if (!file) return;
+        try {
+          const d = checkedDeck(JSON.parse((await file.text()).replace(/^\uFEFF/, '')));
+          await refresh();
+          pendingImport = d;
+          const old = getDeck(d.id);
+          editOriginal = old || null;
+          const desc =
+            '<p><strong>' +
+            esc(d.name) +
+            '</strong> · ' +
+            cardsN(d.cards.length) +
+            '</p><p class="hint" style="margin-top:8px">' +
+            (old
+              ? t(
+                  'Ce paquet existe déjà. Conserver les deux versions ou remplacer la version locale par celle du fichier.',
+                  'This deck already exists. Keep both versions or replace the local version with the file.',
+                )
+              : t(
+                  'Les deux faces, les images et les dates de rappel seront ajoutées à la collection.',
+                  'Both sides, images and review dates will be added to the collection.',
+                )) +
+            '</p>';
+          openModal(
+            'import',
+            t('Importer un paquet', 'Import a deck'),
+            desc +
+              '<div class="dialog-actions">' +
+              button('close', t('Annuler', 'Cancel'), '', 'light') +
+              (old
+                ? button('importReplace', t('Remplacer', 'Replace'), '', 'light') +
+                  button('importCopy', t('Importer une copie', 'Import a copy'), 'plus', 'solid')
+                : button('importAdd', t('Importer', 'Import'), 'folder', 'solid')) +
+              '</div>',
+          );
+        } catch {
+          openModal(
+            'invalid',
+            t('Importation impossible', 'Could not import'),
+            '<p>' +
+              t(
+                'Choisir un fichier JSON de paquet Flashcards au format pris en charge (version 1). Vérifier que le fichier est complet.',
+                'Choose a Flashcards deck JSON file in the supported format (version 1). Check that the file is complete.',
+              ) +
+              '</p><div class="dialog-actions">' +
+              button('close', t('Fermer', 'Close')) +
+              '</div>',
+          );
+        } finally {
+          $('#importfile').value = '';
+        }
+      }
+      async function applyImport(action) {
+        const d = { ...pendingImport };
+        if (action === 'importCopy') {
+          d.id = id();
+          const suffix = t(' (copie)', ' (copy)');
+          d.name = d.name.slice(0, 100 - suffix.length) + suffix;
+        }
+        await mutate((s) => {
+          const i = s.decks.findIndex((x) => x.id === d.id);
+          if (action === 'importReplace') {
+            if (i < 0 || !same(s.decks[i], editOriginal)) changed();
+            s.decks[i] = d;
+          } else {
+            if (i !== -1) changed();
+            s.decks.push(d);
+          }
+        });
+        closeModal(true);
+        openDeck(d.id);
+        toast(t('Paquet importé.', 'Deck imported.'));
+      }
+      // Assembler localement les pages JPEG en PDF. Les offsets de la table xref sont comptés en octets.
+      function buildPdfFromJpegs(pages) {
+        const chunks = [];
+        let length = 0;
+        const offsets = [0];
+
+        function add(data) {
+          const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+          chunks.push(bytes);
+          length += bytes.length;
+        }
+
+        function beginObj(id) {
+          offsets[id] = length;
+          add(`${id} 0 obj\n`);
+        }
+
+        add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+        const pageCount = pages.length;
+        const catalogId = 1;
+        const pagesId = 2;
+        const firstPageId = 3;
+        const kids = [];
+
+        beginObj(catalogId);
+        add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>\nendobj\n`);
+
+        // Réserve les IDs : pour chaque page, 3 objets : Page, Image, Content.
+        for (let i = 0; i < pageCount; i++) {
+          kids.push(`${firstPageId + i * 3} 0 R`);
+        }
+
+        beginObj(pagesId);
+        add(`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${pageCount} >>\nendobj\n`);
+
+        pages.forEach((page, index) => {
+          const pageId = firstPageId + index * 3;
+          const imageId = pageId + 1;
+          const contentId = pageId + 2;
+          const wPt = (page.wMm * 72) / 25.4;
+          const hPt = (page.hMm * 72) / 25.4;
+          const imageBytes = page.jpegBytes;
+
+          beginObj(pageId);
+          add(
+            `<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${wPt.toFixed(4)} ${hPt.toFixed(4)}] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`,
+          );
+
+          beginObj(imageId);
+          add(
+            `<< /Type /XObject /Subtype /Image /Width ${page.pxW} /Height ${page.pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imageBytes.length} >>\nstream\n`,
+          );
+          add(imageBytes);
+          add('\nendstream\nendobj\n');
+
+          const stream = `q\n${wPt.toFixed(4)} 0 0 ${hPt.toFixed(4)} 0 0 cm\n/Im0 Do\nQ\n`;
+          const streamBytes = new TextEncoder().encode(stream);
+          beginObj(contentId);
+          add(`<< /Length ${streamBytes.length} >>\nstream\n`);
+          add(streamBytes);
+          add('endstream\nendobj\n');
+        });
+
+        const xrefStart = length;
+        const totalObjects = 2 + pageCount * 3;
+        add(`xref\n0 ${totalObjects + 1}\n`);
+        add('0000000000 65535 f \n');
+        for (let i = 1; i <= totalObjects; i++) {
+          add(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+        }
+        add(
+          `trailer\n<< /Size ${totalObjects + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`,
+        );
+
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+      // Lay out the PDF in millimetres. Each physical sheet has two matching A4 pages.
+      function wrapPdfLines(ctx, text, width) {
+        const lines = [];
+        for (const paragraph of text.split(/\r\n|\r|\n/)) {
+          let line = '';
+          for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+            const candidate = line ? line + ' ' + word : word;
+            if (ctx.measureText(candidate).width <= width) {
+              line = candidate;
+              continue;
+            }
+            if (line) lines.push(line);
+            line = '';
+            for (const ch of word) {
+              if (line && ctx.measureText(line + ch).width > width) {
+                lines.push(line);
+                line = '';
+              }
+              line += ch;
+            }
+          }
+          lines.push(line);
+        }
+        return lines;
+      }
+      function pdfFaceParts(ctx, face) {
+        const illustrated = !!(face.image || face.figure);
+        let lines, size;
+        for (size = illustrated ? 5 : 7; size >= 2.5; size -= 0.25) {
+          ctx.font = size + 'px Helvetica, Arial, sans-serif';
+          lines = wrapPdfLines(ctx, face.text, 63);
+          if (lines.length * size * 1.22 <= (illustrated ? 19 : 37) || size === 2.5) break;
+        }
+        const parts = [];
+        while (lines.length) {
+          const showImage = illustrated && !parts.length;
+          const capacity = Math.floor((showImage ? 19 : 37) / (size * 1.22));
+          parts.push({ lines: lines.splice(0, capacity), size, face, showImage });
+        }
+        return parts;
+      }
+      async function drawPdfFace(ctx, part, x, y, front, deck, ink) {
+        const { face, size, lines, showImage } = part;
+        ctx.save();
+        try {
+          ctx.translate(x, y);
+          ctx.fillStyle = front ? deckFill(deck.color) : '#fff';
+          ctx.fillRect(0, 0, 70, 50);
+          ctx.fillStyle = front ? ink : '#1f3a44';
+          const lineHeight = size * 1.22;
+          const textHeight = face.text ? lines.length * lineHeight : 0;
+          const gap = showImage && textHeight ? 1.5 : 0;
+          const imageHeight = showImage ? 40 - textHeight - gap : 0;
+          let top = (50 - imageHeight - gap - textHeight) / 2;
+          if (showImage) {
+            const image = new Image();
+            const svg =
+              face.figure && !face.image
+                ? diagram(face.figure).replace(
+                    '<svg ',
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="182" height="68" ',
+                  )
+                : '';
+            await new Promise((ok, fail) => {
+              image.onload = ok;
+              image.onerror = () => fail(Error('image'));
+              image.src = face.image || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            });
+            const frame = face.frame || defaultFrame();
+            if (face.image && (frame.zoom !== 1 || frame.x !== 0 || frame.y !== 0)) {
+              drawFramedImage(ctx, image, frame, (70 - imageHeight) / 2, top, imageHeight);
+            } else {
+              const scale = Math.min(64 / image.naturalWidth, imageHeight / image.naturalHeight);
+              const width = image.naturalWidth * scale,
+                height = image.naturalHeight * scale;
+              ctx.drawImage(image, (70 - width) / 2, top + (imageHeight - height) / 2, width, height);
+            }
+            top += imageHeight + gap;
+          }
+          ctx.font = size + 'px Helvetica, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          lines.forEach((line, i) => ctx.fillText(line, 35, top + (i + 0.5) * lineHeight, 64));
+        } finally {
+          ctx.restore();
+        }
+      }
+      async function deckPdf(deck, landscape = false) {
+        const [width, height, columns, rows] = landscape ? [297, 210, 4, 4] : [210, 297, 2, 5];
+        const capacity = columns * rows,
+          left = (width - columns * 70) / 2,
+          top = (height - rows * 50) / 2;
+        // Inverser les colonnes au verso, y compris sur une feuille incomplète. Les rangées restent en place.
+        function cell(i, side) {
+          const column = i % columns;
+          return [left + 70 * (side ? columns - 1 - column : column), top + 50 * Math.floor(i / columns)];
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width * 10;
+        canvas.height = height * 10;
+        const ctx = canvas.getContext('2d'),
+          slots = [],
+          pages = [];
+        try {
+          ctx.scale(10, 10);
+          for (const card of deck.cards) {
+            const sides = [pdfFaceParts(ctx, card.front), pdfFaceParts(ctx, card.back)];
+            for (let i = 0; i < Math.max(sides[0].length, sides[1].length); i++) {
+              slots.push(sides.map((parts) => parts[i] || null));
+            }
+          }
+          const ink = tone(deck).split('--face-ink:')[1];
+          const total = 2 * Math.ceil(slots.length / capacity);
+          for (let start = 0; start < slots.length; start += capacity) {
+            for (const side of [0, 1]) {
+              ctx.fillStyle = '#fff';
+              ctx.fillRect(0, 0, width, height);
+              for (let i = 0; i < capacity; i++) {
+                const slot = slots[start + i];
+                if (!slot) break;
+                const [x, y] = cell(i, side);
+                if (slot[side]) await drawPdfFace(ctx, slot[side], x, y, !side, deck, ink);
+              }
+              ctx.strokeStyle = '#888';
+              ctx.lineWidth = 0.16;
+              ctx.setLineDash([1, 0.8]);
+              for (let i = 0; i < capacity && start + i < slots.length; i++) {
+                ctx.strokeRect(...cell(i, side), 70, 50);
+              }
+              ctx.setLineDash([]);
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#52666b';
+              ctx.font = '2.8px Helvetica, Arial, sans-serif';
+              if (!landscape)
+                ctx.fillText(
+                  (side
+                    ? t('Verso · Réponses', 'Back · Answers')
+                    : t('Recto · Questions', 'Front · Questions')) +
+                    ' · ' +
+                    (pages.length + 1) +
+                    ' / ' +
+                    total,
+                  105,
+                  281,
+                );
+              const jpeg = await new Promise((ok, fail) =>
+                canvas.toBlob((b) => (b ? ok(b) : fail(Error('JPEG'))), 'image/jpeg', 0.95),
+              );
+              pages.push({
+                wMm: width,
+                hMm: height,
+                pxW: canvas.width,
+                pxH: canvas.height,
+                jpegBytes: new Uint8Array(await jpeg.arrayBuffer()),
+              });
+            }
+          }
+          return buildPdfFromJpegs(pages);
+        } finally {
+          canvas.width = canvas.height = 1;
+        }
+      }
+      function choosePdfLayout() {
+        openModal(
+          'pdf-layout',
+          t('Exporter en PDF', 'Export PDF'),
+          '<p>' +
+            t('Choisir la disposition des cartes de 7 × 5 cm.', 'Choose a layout for the 7 × 5 cm cards.') +
+            '</p><div class="row">' +
+            button('pdfPortrait', t('A4 portrait · 10 cartes', 'A4 portrait · 10 cards'), '', 'light') +
+            button('pdfLandscape', t('A4 paysage · 16 cartes', 'A4 landscape · 16 cards'), '', 'light') +
+            '</div>',
+        );
+      }
+      async function exportPdf(landscape) {
+        const deck = active();
+        if (!deck?.cards.length) return;
+        closeModal(true);
+        openModal(
+          'pdf',
+          t('Exporter en PDF', 'Export PDF'),
+          '<p role="status">' + t('Préparation du PDF…', 'Preparing PDF…') + '</p>',
+        );
+        const status = modal.querySelector('[role=status]');
+        try {
+          const pdf = await deckPdf(deck, landscape);
+          if (!status.isConnected || !modal.open) return;
+          const url = URL.createObjectURL(pdf),
+            link = document.createElement('a');
+          link.className = 'btn solid';
+          link.href = url;
+          link.download = (deck.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, '-').trim() || 'flashcards') + '.pdf';
+          link.textContent = t('Télécharger le PDF', 'Download PDF');
+          status.textContent = landscape
+            ? t(
+                'A4 paysage · Imprimer à taille réelle en recto-verso sur le bord court.',
+                'A4 landscape · Print at actual size, double-sided, flipping on the short edge.',
+              )
+            : t(
+                'Fiches de 7 × 5 cm sur A4. Pour imprimer, choisir la taille réelle et le recto-verso sur le bord long.',
+                '7 × 5 cm cards on A4. Print at actual size, double-sided, flipping on the long edge.',
+              );
+          status.after(link);
+          modal.addEventListener('close', () => setTimeout(() => URL.revokeObjectURL(url), 60000), {
+            once: true,
+          });
+        } catch {
+          if (status.isConnected && modal.open)
+            status.textContent = t('Impossible de créer le PDF du paquet.', 'Could not create the deck PDF.');
+        }
+      }
+      async function withSave(op) {
+        if (busy) return;
+        busy = true;
+        const buttons = modal.open
+          ? [...modal.querySelectorAll('button[type="submit"],.dialog-actions button')]
+          : [];
+        buttons.forEach((b) => (b.disabled = true));
+        try {
+          await op();
+        } catch (e) {
+          if (e instanceof Changed) await refresh();
+          errorText(errorMessage(e));
+        } finally {
+          busy = false;
+          buttons.forEach((b) => (b.disabled = false));
+        }
+      }
+      document.addEventListener('submit', (e) => {
+        if (!['deck-form', 'card-form'].includes(e.target.id)) return;
+        e.preventDefault();
+        withSave(e.target.id === 'deck-form' ? saveDeck : saveCard);
+      });
+      document.addEventListener('input', (e) => {
+        if (modal.contains(e.target)) dirty = true;
+        if (e.target.id === 'deckColor') {
+          draft.color = e.target.value;
+          modal.querySelectorAll('.swatch').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+        }
+        if (e.target.id === 'search') {
+          search = e.target.value;
+          $('#rows').innerHTML = cardList(active());
+        }
+      });
+      document.addEventListener('change', (e) => {
+        const el = e.target;
+        if (el.id === 'collectionFile') {
+          openCollectionFile(el.files[0]);
+          return;
+        }
+        if (el.id === 'importfile') {
+          handleImport(el.files[0]);
+          return;
+        }
+        if (el.id === 'imagefile') {
+          importImage(el.files[0]);
+          return;
+        }
+        if (!['reviewDeck', 'direction', 'order', 'scope', 'delay'].includes(el.id) || busy) return;
+        if (el.id === 'reviewDeck') activeId = el.value;
+        if (el.id === 'direction') direction = el.value;
+        if (el.id === 'order') order = el.value;
+        if (el.id === 'scope') scope = el.value;
+        if (el.id === 'delay') delay = Number(el.value);
+        if (el.id === 'reviewDeck' || el.id === 'scope') session = null;
+        else if (session && el.id === 'direction') {
+          for (const item of session.items.slice(session.i)) item.side = startingSide();
+          session.flipped = false;
+        } else if (session && el.id === 'order') {
+          const tail = session.items.slice(session.i).map((item) => item.id);
+          session.items.splice(session.i, tail.length, ...createSession(tail).items);
+          session.flipped = false;
+          session.shown = null;
+        }
+        savePrefs();
+        draw();
+        $('#' + el.id)?.focus({ preventScroll: true });
+      });
+      document.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-act]');
+        if (!b || busy || loadingPicture) return;
+        const act = b.dataset.act,
+          v = b.dataset.value;
+        switch (act) {
+          case 'nav':
+            navigate(v);
+            break;
+          case 'home':
+            goHome();
+            break;
+          case 'open':
+            openDeck(v);
+            break;
+          case 'info':
+            openModal('info', t('Informations', 'Information'), learnPage(), true);
+            break;
+          case 'lang':
+            lang = lang === 'fr' ? 'en' : 'fr';
+            savePrefs();
+            draw();
+            break;
+          case 'close':
+            closeModal();
+            break;
+          case 'newDeck':
+            if (modal.open) closeModal(true);
+            deckDialog(false);
+            break;
+          case 'editDeck':
+            deckDialog(true);
+            $('#deckName').select();
+            break;
+          case 'color':
+            draft.color = v;
+            $('#deckColor').value = deckFill(v);
+            dirty = true;
+            modal
+              .querySelectorAll('.swatch')
+              .forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.value === v)));
+            break;
+          case 'newCard':
+            cardDialog();
+            break;
+          case 'editCard':
+            cardDialog(active().cards.find((c) => c.id === v));
+            break;
+          case 'deleteDeck':
+            await withSave(() => removeItem(true));
+            break;
+          case 'deleteCard':
+            await withSave(() => removeItem(false));
+            break;
+          case 'image':
+            imageSide = v;
+            $('#imagefile').click();
+            break;
+          case 'crop':
+            imageSide = v;
+            try {
+              await openCrop(draft[v].image, draft[v].frame || defaultFrame());
+            } catch {
+              errorText(t('Impossible de recadrer cette image.', 'Unable to crop this image.'));
+            }
+            break;
+          case 'removeImage':
+            Object.assign(draft[v], { image: '', frame: null, figure: '' });
+            dirty = true;
+            updateImageTools(v);
+            break;
+          case 'openCollection':
+            $('#collectionFile').click();
+            break;
+          case 'restoreCollection':
+            await withSave(restoreCollection);
+            break;
+          case 'import':
+            $('#importfile').click();
+            break;
+          case 'saveCollection':
+          case 'export':
+            try {
+              exportDeck(act === 'saveCollection');
+            } catch {
+              toast(t('Exportation impossible. Réessayer.', 'Could not export. Try again.'));
+            }
+            break;
+          case 'importAdd':
+          case 'importReplace':
+          case 'importCopy':
+            await withSave(() => applyImport(act));
+            break;
+          case 'print':
+            choosePdfLayout();
+            break;
+          case 'pdfPortrait':
+          case 'pdfLandscape':
+            await exportPdf(act === 'pdfLandscape');
+            break;
+          case 'study':
+            activeId = v;
+            savePrefs();
+            navigate('review');
+            break;
+          case 'toggleSettings':
+            mobileSettingsOpen = !mobileSettingsOpen;
+            $('#settings-body').classList.toggle('expanded', mobileSettingsOpen);
+            $('.settings-toggle').setAttribute('aria-expanded', String(mobileSettingsOpen));
+            break;
+          case 'focusImage': {
+            const paper = main.querySelector('.study-paper');
+            const face = session?.shown?.[paper?.classList.contains('deck-front') ? 'front' : 'back'];
+            if (!face?.image && !face?.figure) break;
+            const title = t('Image agrandie', 'Enlarged image');
+            const frame = face.frame || defaultFrame();
+            const content =
+              face.image && frame.zoom === 1 && frame.x === 0 && frame.y === 0
+                ? '<img src="' + esc(face.image) + '" alt="' + t('Image de la fiche', 'Card image') + '">'
+                : visual(face);
+            openModal('focusImage', title, '<div class="focus-image">' + content + '</div>');
+            modal.classList.add('image-dialog');
+            break;
+          }
+          case 'flip':
+            if (!delay) flipCard();
+            break;
+          case 'grade':
+            await grade(v === 'known');
+            break;
+          case 'end':
+            openDeck(active().id);
+            break;
+          case 'practice':
+            scope = 'free';
+            session = null;
+            draw();
+            break;
+          case 'level': {
+            const level = Number(v);
+            if (scope !== 'levels') {
+              selectedLevels = new Set([level]);
+              scope = 'levels';
+            } else if (selectedLevels.has(level)) selectedLevels.delete(level);
+            else selectedLevels.add(level);
+            session = null;
+            draw();
+            main.querySelector('[data-act="level"][data-value="' + v + '"]')?.focus({ preventScroll: true });
+            break;
+          }
+          case 'retry':
+            session = createSession(session.missed);
+            draw();
+            break;
+          case 'restart':
+            session = null;
+            draw();
+            break;
+        }
+      });
+      let swipe = null;
+      main.addEventListener('pointerdown', (e) => {
+        const target = e.target.closest('.study-paper.answer');
+        swipe = null;
+        if (!target || !e.isPrimary || e.button !== 0) return;
+        swipe = { target, id: e.pointerId, x: e.clientX, y: e.clientY };
+        target.setPointerCapture?.(e.pointerId);
+      });
+      main.addEventListener('pointercancel', () => (swipe = null));
+      main.addEventListener('pointerup', (e) => {
+        const start = swipe;
+        swipe = null;
+        if (!start?.target.isConnected || e.pointerId !== start.id) return;
+        const dx = e.clientX - start.x,
+          dy = e.clientY - start.y;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) grade(dx > 0);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (
+          e.repeat ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          modal.open ||
+          view !== 'review' ||
+          busy ||
+          e.target.closest('input,textarea,select,summary') ||
+          !session?.items.length ||
+          session.i >= session.items.length
+        )
+          return;
+        if (e.code === 'Space' && !session.flipped && !delay && !e.target.closest('button')) {
+          e.preventDefault();
+          flipCard();
+        }
+        if (session.flipped && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          grade(e.key === 'ArrowRight');
+        }
+      });
+      async function refreshInactive() {
+        if (
+          !state ||
+          modal.open ||
+          busy ||
+          document.hidden ||
+          session?.items.length ||
+          main.querySelector('input:focus')
+        )
+          return;
+        try {
+          const before = state;
+          const loaded = mode === 'db' ? await changeDB(null) : mode === 'local' ? readLocal() : null;
+          if (loaded && state === before && !modal.open && !busy && !session?.items.length) {
+            state = loaded;
+            session = null;
+            draw();
+          }
+        } catch {}
+      }
+      window.addEventListener('storage', (e) => {
+        if (e.key === storageKey) refreshInactive();
+      });
+      window.addEventListener('beforeunload', (e) => {
+        if (dirty) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!state) return;
+        if (document.hidden || modal.open) {
+          schedule();
+          return;
+        }
+        if (view === 'review' && !session?.items.length) session = null;
+        if (view === 'review' && session?.items.length) {
+          schedule();
+          return;
+        }
+        if (!main.querySelector('input:focus')) {
+          draw();
+          refreshInactive();
+        } else schedule();
+      });
+      init();
+    </script>
+  </body>
+</html>
